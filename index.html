@@ -16,7 +16,7 @@
 :root{
   --bg:#EEF1F5; --panel:#FFFFFF; --ink:#18212F; --ink-soft:#566173; --rule:#D3D9E2;
   --sign:#1F2A44; --sign-soft:#9DA9C2;
-  --A:#E1393B; --P:#1C86D1; --D:#E59A00; --L:#23974A;
+  --B:#7B4FC4; --A:#E1393B; --P:#1C86D1; --D:#E59A00; --L:#23974A;
   --ok:#1E7F45; --ok-bg:#E3F4EA; --no:#B3361F; --no-bg:#FBEAE5;
   --focus:#1C86D1;
 }
@@ -184,6 +184,29 @@ table.data th{font-weight:600;color:var(--ink-soft);font-size:.85rem}
 .code-blk .in{padding-left:1.6em;border-left:3px solid var(--rule);margin-left:.4em}
 .code-blk .v{display:inline-block;background:#fff;border:1.5px solid var(--rule);border-radius:6px;padding:0 6px;line-height:1.5}
 
+/* boat */
+.scene{border-radius:14px;overflow:hidden;margin-top:10px;border:2px solid #CBD8C3;user-select:none}
+.bank{background:#DCEBCB;background-image:radial-gradient(#C3DBAA 1.4px,transparent 1.6px);background-size:14px 14px;padding:8px 10px 10px;min-height:96px}
+.bank .tag{font-size:.78rem;font-weight:600;color:#4D6B3A}
+.bank .toks{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;min-height:66px;align-items:center}
+.river{position:relative;height:150px;background:#9FD0EC;background-image:repeating-linear-gradient(170deg,transparent 0 22px,rgba(255,255,255,.35) 22px 24px);transition:background-color .3s}
+.boat{position:absolute;left:50%;top:8px;transform:translateX(-50%);min-width:150px;height:66px;padding:4px 18px 10px;display:flex;gap:6px;justify-content:center;align-items:center;transition:top .6s ease-in-out}
+.boat::before{content:"";position:absolute;inset:0;background:#8A5A33;clip-path:polygon(0 0,100% 0,86% 100%,14% 100%);border-radius:4px;z-index:0}
+.boat.far{top:calc(100% - 74px)}
+.boat .empty{position:relative;color:#F3E3D2;font-size:.8rem;font-weight:600}
+.boat .load{position:absolute;right:-6px;top:-10px;background:#fff;border:1.5px solid #8A5A33;border-radius:8px;font-size:.72rem;font-weight:600;padding:0 5px;z-index:2}
+.tok{position:relative;z-index:1;width:56px;border:0;background:none;padding:0;display:flex;flex-direction:column;align-items:center;gap:1px}
+.tok .em{width:46px;height:46px;border-radius:50%;background:#fff;border:2px solid var(--ink);display:grid;place-items:center;font-size:1.65rem;line-height:1}
+.tok .nm{font-size:.72rem;font-weight:600;line-height:1.15;background:rgba(255,255,255,.85);border-radius:5px;padding:0 3px}
+.boat .tok .nm{background:#F3E3D2}
+.tok.off{opacity:.55}
+.scene.oops .river{background-color:#F2B8AA}
+.bstat{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px;margin-top:10px;font-weight:600}
+.bmsg{min-height:1.6em;margin-top:6px;font-weight:600;color:var(--ink-soft)}
+.bmsg.bad{color:var(--no)}
+.rules{margin:6px 0 0;padding-left:1.2em}
+.rules li{margin:2px 0}
+
 @media (max-width:520px){
   body{font-size:16px}
   .st .nm{font-size:.78rem}
@@ -204,12 +227,12 @@ table.data th{font-weight:600;color:var(--ink-soft);font-size:.85rem}
   <main id="home">
     <header class="hero">
       <h1><svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#1F2A44"/><path d="M10 40 L26 24 L38 36 L54 20" stroke="#EFA20B" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="26" cy="24" r="6" fill="#fff" stroke="#E1393B" stroke-width="4"/><circle cx="38" cy="36" r="6" fill="#fff" stroke="#1C86D1" stroke-width="4"/></svg>생각 지하철</h1>
-      <p>컴퓨팅 사고력 퍼즐 스무 문제. 네 노선 가운데 아무 역에서나 내려 문제를 풀어 보세요. 역마다 별이 많을수록 어려워요.</p>
-      <div class="ride"><span class="big" id="doneN">0</span><span>/ 20역 도착</span><span class="bar" aria-hidden="true"><i id="doneBar"></i></span></div>
+      <p>그림을 보고 직접 움직여 보며 푸는 컴퓨팅 사고력 퍼즐 <span id="totalWord">스물다섯</span> 문제. 아무 노선, 아무 역에서나 내려 풀어 보세요. 별이 많을수록 어려워요.</p>
+      <div class="ride"><span class="big" id="doneN">0</span><span id="totalN">/ 25역 도착</span><span class="bar" aria-hidden="true"><i id="doneBar"></i></span></div>
     </header>
     <div id="lines"></div>
     <section class="guide">
-      <p>초등 5~6학년 눈높이로 만든 문제예요. 정답을 맞히면 해설과 함께 이 문제에 쓰인 ‘생각 도구’를 알려 줘요. 두 번 틀리면 해설을 미리 볼 수 있어요.</p>
+      <p>초등 5~6학년 눈높이로 만든 문제예요. 비버 챌린지처럼 틀려도 도움말은 나오지 않아요. 맞히면 해설과 함께 이 문제에 쓰인 ‘생각 도구’를 알려 줘요.</p>
       <p>푼 기록은 이 기기의 브라우저에만 남고, 이름 같은 개인 정보는 받지 않아요. <button type="button" id="resetAll">기록 지우기</button></p>
       <p>만든 사람 굳잡맨(goodjobMan). 비영리·교육 목적이라면 출처를 밝히고 자유롭게 고쳐 쓸 수 있어요(CC BY-NC 4.0).</p>
     </section>
@@ -253,12 +276,14 @@ const CHECK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 
 
 /* ================= 노선 ================= */
 const LINES = {
+  B:{ name:"나룻배선",   short:"배", color:"#7B4FC4", desc:"규칙을 지키며 모두 강을 건너요" },
   A:{ name:"알고리즘선", short:"알", color:"#E1393B", desc:"일하는 차례를 빈틈없이 정해요" },
   P:{ name:"패턴선",     short:"패", color:"#1C86D1", desc:"되풀이되는 규칙을 찾아요" },
   D:{ name:"추상화선",   short:"추", color:"#E59A00", desc:"꼭 필요한 것만 남겨 나타내요" },
   L:{ name:"분해·논리선", short:"논", color:"#23974A", desc:"큰 문제를 쪼개고 차근차근 따져요" },
 };
 const TOOLS = {
+  B:"<b>상태와 규칙 따지기</b>: 지금 누가 어디에 있는지(상태)를 정확히 보고, 규칙을 어기지 않는 다음 수를 하나씩 따져 목표까지 가는 차례를 찾는 것",
   A:"<b>알고리즘</b>: 문제를 해결하는 차례를 누가 따라 해도 똑같이 되도록 정확하게 적는 것",
   P:"<b>패턴 인식</b>: 되풀이되는 규칙을 찾아 아직 보지 못한 것까지 내다보는 것",
   D:"<b>추상화</b>: 꼭 필요한 정보만 남기고 나머지는 덜어 내어 간단하게 나타내는 것",
@@ -271,6 +296,46 @@ const BEAD = { 빨강:"#E1393B", 파랑:"#1C86D1", 노랑:"#F2B705", 초록:"#23
 
 /* ================= 문제 ================= */
 const PROBLEMS = [
+/* ---------- 나룻배선 ---------- */
+{ id:"B1", line:"B", stars:1, title:"강아지와 닭과 곡식",
+  story:`<p>다미가 강아지, 닭, 곡식 자루를 데리고 강을 건너야 해요. 배가 작아서 <b>다미와 함께 하나만 더</b> 탈 수 있고, 노는 <b>다미만</b> 저을 수 있어요.</p>
+  <ul class="rules"><li>다미가 없으면 강아지가 닭을 쫓아가요.</li><li>다미가 없으면 닭이 곡식을 쪼아 먹어요.</li></ul>`,
+  ask:"친구를 눌러 배에 태우고 ‘배 출발’을 눌러요. 모두 무사히 건너편으로 옮겨 보세요.",
+  type:"boat", cap:2,
+  chars:[{id:"다미",em:"🦦"},{id:"강아지",em:"🐶",row:false},{id:"닭",em:"🐔",row:false},{id:"곡식",em:"🌾",row:false}],
+  rule:S=> S.has("다미")?null : S.has("강아지")&&S.has("닭")?"다미가 없는 사이 강아지가 닭을 쫓아갔어요!" : S.has("닭")&&S.has("곡식")?"다미가 없는 사이 닭이 곡식을 쪼아 먹었어요!" : null,
+  explain:`<p>가장 짧게는 배를 <b>7번</b> 움직여요.</p><p>① 다미+닭 건너기 ② 다미 혼자 돌아오기 ③ 다미+강아지 건너기 ④ <b>다미+닭 다시 데려오기</b> ⑤ 다미+곡식 건너기 ⑥ 다미 혼자 돌아오기 ⑦ 다미+닭 건너기.</p><p>④처럼 이미 건너간 닭을 다시 데려오는 수가 핵심이에요. 목표에서 멀어지는 것처럼 보여도, 규칙을 지키려면 꼭 필요한 한 수예요.</p>` },
+
+{ id:"B2", line:"B", stars:2, title:"곰과 토끼의 나룻배",
+  story:`<p>곰 두 마리(각 60kg)와 토끼 두 마리(각 30kg)가 강을 건너려고 해요. 배에는 <b>몸무게 합이 60kg까지</b>만 탈 수 있어요. 누구나 노를 저을 수 있고, 배가 움직이려면 누군가 타야 해요.</p>`,
+  ask:"배를 9번 움직여서 모두 건너편으로 옮겨 보세요.",
+  type:"boat", maxW:60, limit:9,
+  chars:[{id:"큰곰",em:"🐻",w:60},{id:"작은곰",em:"🐻",w:60},{id:"흰토끼",em:"🐰",w:30},{id:"갈색토끼",em:"🐰",w:30}],
+  explain:`<p>곰은 혼자서만 탈 수 있으니 배를 되돌려 줄 친구가 건너편에 있어야 해요. 그 역할을 토끼가 해요.</p><p>① 토끼 둘 건너기 ② 토끼 하나 돌아오기 ③ 곰 하나 건너기 ④ 건너편 토끼가 돌아오기 ⑤ 토끼 둘 건너기 ⑥ 토끼 하나 돌아오기 ⑦ 남은 곰 건너기 ⑧ 토끼 돌아오기 ⑨ 토끼 둘 건너기.</p><p>‘곰 한 마리를 옮기는 4번짜리 묶음’을 두 번 되풀이하고 마지막에 토끼 둘이 건너요.</p>` },
+
+{ id:"B3", line:"B", stars:2, title:"100kg 나룻배",
+  story:`<p>네 친구가 강을 건너요. 배에는 <b>몸무게 합이 100kg까지</b> 탈 수 있고, 몇 명이 타든 상관없어요. 누구나 노를 저을 수 있어요.</p>`,
+  ask:"배를 가장 적게 움직여서 모두 건너편으로 옮겨 보세요.",
+  type:"boat", maxW:100, optimal:true,
+  chars:[{id:"곰",em:"🐻",w:70},{id:"토리",em:"🐰",w:50},{id:"도치",em:"🦔",w:40},{id:"다미",em:"🦦",w:30}],
+  explain:`<p>가장 적게는 <b>5번</b>이에요.</p><p>① 토리+도치(90kg) 건너기 ② 토리 돌아오기 ③ <b>곰+다미(100kg)</b> 건너기 ④ 도치 돌아오기 ⑤ 토리+도치 건너기.</p><p>무거운 곰을 누구와 짝 지을지가 핵심이에요. 딱 100kg이 되는 곰+다미를 한 번에 보내면 곰 혼자 건너는 낭비가 없어져요.</p>` },
+
+{ id:"B4", line:"B", stars:3, title:"강아지 셋, 고양이 셋",
+  story:`<p>강아지 세 마리와 고양이 세 마리가 강을 건너요. 배에는 <b>두 마리까지</b> 탈 수 있고, 누구나 노를 저을 수 있어요. 배가 닿으면 탄 동물은 모두 내려요.</p>
+  <ul class="rules"><li>어느 강가에서든 강아지가 있는데 <b>고양이가 강아지보다 많으면</b> 다툼이 일어나요.</li></ul>`,
+  ask:"다툼 없이 모두 건너편으로 옮겨 보세요.",
+  type:"boat", cap:2,
+  chars:[{id:"강아지1",em:"🐶"},{id:"강아지2",em:"🐶"},{id:"강아지3",em:"🐶"},{id:"고양이1",em:"🐱"},{id:"고양이2",em:"🐱"},{id:"고양이3",em:"🐱"}],
+  rule:S=>{ const d=[...S].filter(x=>x.startsWith("강아지")).length, c=[...S].filter(x=>x.startsWith("고양이")).length; return d>0&&c>d ? `강아지 ${d}마리 곁에 고양이가 ${c}마리라 다툼이 일어났어요!` : null; },
+  explain:`<p>가장 짧게는 <b>11번</b>이에요. 예를 들면</p><p>① 고양이 둘 건너기 ② 고양이 하나 돌아오기 ③ 고양이 둘 건너기 ④ 고양이 하나 돌아오기 ⑤ 강아지 둘 건너기 ⑥ <b>강아지 하나+고양이 하나 돌아오기</b> ⑦ 강아지 둘 건너기 ⑧ 고양이 하나 돌아오기 ⑨ 고양이 둘 건너기 ⑩ 고양이 하나 돌아오기 ⑪ 고양이 둘 건너기.</p><p>강가마다 ‘강아지 수, 고양이 수’를 숫자 두 개로만 적어 두면 동물 하나하나를 따로 생각하지 않아도 돼요. 이렇게 상태를 간단히 나타내면 막다른 길을 피하기 쉬워요.</p>` },
+
+{ id:"B5", line:"B", stars:3, title:"17분 안에 건너기",
+  story:`<p>네 친구가 밤에 강을 건너요. 배에는 <b>두 명까지</b> 탈 수 있고, 누구나 노를 저을 수 있어요. 친구마다 노 젓는 빠르기가 달라서, 둘이 타면 <b>느린 친구의 시간</b>만큼 걸려요.</p>`,
+  ask:"모두 합해 17분 안에 건너편으로 옮겨 보세요.",
+  type:"boat", cap:2, timeLimit:17,
+  chars:[{id:"다미",em:"🦦",t:1},{id:"도치",em:"🦔",t:2},{id:"토리",em:"🐰",t:5},{id:"곰",em:"🐻",t:10}],
+  explain:`<p>① 다미+도치 건너기(2분) ② 다미 돌아오기(1분) ③ <b>토리+곰 함께</b> 건너기(10분) ④ 도치 돌아오기(2분) ⑤ 다미+도치 건너기(2분). 모두 <b>17분</b>.</p><p>가장 빠른 다미가 모두를 한 명씩 데려다주면 2+1+5+1+10 = 19분이에요. 가장 느린 둘을 <b>한 배에 같이</b> 태워 느린 시간을 한 번만 쓰는 것이 핵심이에요.</p>` },
+
 /* ---------- 알고리즘선 ---------- */
 { id:"A1", line:"A", stars:1, title:"청소 로봇",
   story:`<p>청소 로봇 ‘싹싹이’가 왼쪽 아래 칸에 있어요. 먼지 <b>3개</b>를 모두 치운 다음 오른쪽 아래 <b>충전기(⚡)</b>로 돌아가야 해요.</p>
@@ -278,7 +343,6 @@ const PROBLEMS = [
   ask:"화살표 명령을 15개 이하로 써서 프로그램을 만든 뒤 실행해 보세요.",
   type:"robot",
   map:["...D..",".R..R.",".R.R..","D..R.D","S...RC"], limit:15,
-  hint:"먼지를 어떤 차례로 치울지 먼저 정해 보세요. 왼쪽 먼지부터 치우고 위로 올라가는 길을 살펴보세요.",
   explain:`<p>가장 짧은 프로그램은 명령 13개예요. 예를 들면 <b>↑ →→ ↑↑ → ↑ →→ ↓↓↓↓</b>.</p><p>왼쪽 먼지를 먼저 치우고, 바위 사이 길로 올라가 위쪽 먼지를 치운 뒤, 오른쪽 끝을 따라 내려오면서 마지막 먼지를 치우고 충전기에 도착해요. 순서를 잘못 정하면 같은 길을 되돌아가느라 명령이 늘어나요.</p>` },
 
 { id:"A2", line:"A", stars:2, title:"반복 명령",
@@ -297,7 +361,6 @@ const PROBLEMS = [
   ask:"프로그램이 끝났을 때 로봇은 어느 칸에 있을까요?",
   type:"choice",
   options:[ {html:"가", ok:true}, {html:"나"}, {html:"다"}, {html:"라"} ],
-  hint:"한 바퀴씩 손가락으로 따라가 보세요. ‘오른쪽으로 돌기’는 제자리에서 방향만 바꿔요.",
   explain:`<p>반복 한 번마다 2칸 가고 오른쪽으로 꺾어요.</p><p>1번째: 위로 2칸, 이제 오른쪽을 봐요. 2번째: 오른쪽으로 2칸, 이제 아래를 봐요. 3번째: 아래로 2칸, 이제 왼쪽을 봐요. 마지막으로 왼쪽으로 1칸 가면 <b>가</b> 칸이에요.</p><p>‘나’는 마지막 한 칸을 빼먹었을 때, ‘다’는 반복을 한 번만 했을 때 나오는 답이에요.</p>` },
 
 { id:"A3", line:"A", stars:2, title:"키 순서로 줄서기",
@@ -322,7 +385,6 @@ const PROBLEMS = [
     draw();
     host.append(box, info, h("div",{class:"row",style:"justify-content:center"},h("button",{class:"btn ghost",type:"button",onclick:()=>{a=start.map(x=>x);n=0;draw();}},"처음 줄로 되돌리기")));
   },
-  hint:"같은 친구 둘이 자리를 두 번 바꾸면 손해예요. 큰 친구를 오른쪽으로 한 칸씩 보내 보세요.",
   explain:`<p>‘키 큰 친구가 작은 친구보다 왼쪽에 서 있는 짝’을 세어 보세요. 옆자리를 한 번 바꾸면 이런 짝이 딱 하나 줄어들어요.</p><p>다미(148)는 도치·하루·새봄과 3짝, 도치(136)는 하루와 1짝, 토리(152)는 하루·새봄과 2짝. 모두 <b>6짝</b>이라 6번보다 적게는 안 되고, 6번이면 충분해요.</p><p>이렇게 옆끼리 바꾸며 정렬하는 방법을 ‘거품 정렬’이라고 불러요.</p>` },
 
 { id:"A4", line:"A", stars:3, title:"학교 가는 가장 빠른 길",
@@ -331,7 +393,6 @@ const PROBLEMS = [
   type:"graphpath", start:"집", goal:"학교",
   nodes:{ 집:[56,170], 빵집:[190,60], 공원:[190,280], 도서관:[320,170], 시장:[450,60], 우체국:[450,280], 학교:[566,170] },
   edges:[["집","빵집",3],["집","공원",6],["빵집","도서관",7],["공원","도서관",2],["빵집","시장",9],["도서관","시장",3],["도서관","우체국",5],["공원","우체국",8],["시장","학교",4],["우체국","학교",3]],
-  hint:"처음에 가장 가까운 곳으로 가는 게 늘 좋은 건 아니에요. 장소마다 ‘집에서 여기까지 가장 빨리 오는 시간’을 적어 보세요.",
   explain:`<p>장소마다 집에서 가장 빨리 오는 시간을 가까운 곳부터 적어 나가면 돼요.</p><p>빵집 3분, 공원 6분, 도서관 8분(공원을 거쳐서), 시장 11분, 우체국 13분, 학교 <b>15분</b>.</p><p>그래서 <b>집 → 공원 → 도서관 → 시장 → 학교</b>가 가장 빨라요. 처음에 가까운 빵집(3분)으로 가면 16분 넘게 걸려요. 당장 좋아 보이는 선택이 끝까지 좋은 것은 아니에요.</p>` },
 
 { id:"A5", line:"A", stars:3, title:"반복문 따라가기",
@@ -339,7 +400,6 @@ const PROBLEMS = [
   <div class="code-blk">s ← <span class="v">0</span>, n ← <span class="v">1</span><br>n이 <span class="v">10</span>보다 작은 동안 반복:<div class="in">s ← s + n<br>n ← n + <span class="v">2</span></div>s를 말하기</div>`,
   ask:"마지막에 말하는 s는 얼마일까요?",
   type:"number", answer:25, unit:"",
-  hint:"n과 s가 어떻게 바뀌는지 표를 그려 한 줄씩 적어 보세요. n이 10 이상이 되면 반복이 끝나요.",
   explain:`<p>한 바퀴마다 s와 n을 적어 보면</p><p>n=1 → s=1, n=3 → s=4, n=5 → s=9, n=7 → s=16, n=9 → s=<b>25</b>. 그다음 n이 11이 되어 반복이 끝나요.</p><p>1+3+5+7+9를 더한 셈이에요. 컴퓨터의 반복문은 이렇게 ‘조건을 확인하고, 일하고, 값을 바꾸고’를 되풀이해요.</p>` },
 
 /* ---------- 패턴선 ---------- */
@@ -355,7 +415,6 @@ const PROBLEMS = [
   ask:"23번째 구슬은 무슨 색일까요?",
   type:"choice",
   options:["빨강","파랑","노랑"].map(c=>({ html:`<svg width="34" height="34" aria-hidden="true"><circle cx="17" cy="17" r="14" fill="${BEAD[c]}" stroke="#18212F" stroke-width="1.5"/></svg>${c}`, ok:c==="파랑" })),
-  hint:"몇 개마다 같은 모양이 되풀이되는지 먼저 찾아보세요.",
   explain:`<p>‘빨강, 파랑, 파랑, 노랑’ 4개가 한 묶음으로 되풀이돼요.</p><p>23 = 4 × 5 + 3이니까 묶음 5개를 지나고 새 묶음의 <b>3번째</b> 구슬이에요. 묶음의 3번째는 <b>파랑</b>이에요.</p><p>23개를 다 그리지 않고도 규칙만으로 답을 찾았어요.</p>` },
 
 { id:"P2", line:"P", stars:2, title:"성냥개비 다리",
@@ -368,7 +427,6 @@ const PROBLEMS = [
   },
   ask:"정사각형 10개를 이어 붙이려면 성냥개비가 몇 개 필요할까요?",
   type:"number", answer:31, unit:"개",
-  hint:"정사각형이 하나 늘어날 때마다 성냥개비가 몇 개씩 늘어나는지 보세요.",
   explain:`<p>처음 정사각형은 4개, 그다음부터는 옆 정사각형과 한 변을 나눠 쓰니까 <b>3개씩</b>만 더 붙이면 돼요.</p><p>정사각형 10개 = 4 + 3 × 9 = <b>31개</b>.</p><p>규칙을 식으로 바꿔 두면 100개, 1000개도 바로 셀 수 있어요.</p>` },
 
 { id:"P3", line:"P", stars:2, title:"타일 바닥",
@@ -385,7 +443,6 @@ const PROBLEMS = [
   options:(()=>{ const C={R:"#E1393B",Y:"#F2B705",B:"#1C86D1",G:"#23974A"}, nm={R:"빨강",Y:"노랑",B:"파랑",G:"초록"};
     const mk=(t,ok)=>({ ok, aria:t.map(r=>r.map(c=>nm[c]).join(" ")).join(", "), html:`<svg width="64" height="64" aria-hidden="true">${t.map((r,y)=>r.map((c,x)=>`<rect x="${x*32+1}" y="${y*32+1}" width="30" height="30" rx="3" fill="${C[c]}"/>`).join("")).join("")}</svg>` });
     return [ mk([["R","Y"],["G","R"]],true), mk([["Y","R"],["G","R"]]), mk([["R","Y"],["R","G"]]), mk([["R","B"],["G","R"]]) ]; })(),
-  hint:"윗줄과 아랫줄을 비교해 보세요. 한 줄이 내려갈 때 색들이 어느 쪽으로 움직이나요?",
   explain:`<p>한 줄 내려갈 때마다 색이 <b>오른쪽으로 한 칸씩</b> 밀리고, 맨 오른쪽 색은 왼쪽 끝으로 돌아와요.</p><p>둘째 줄은 ‘초록 빨강 노랑 파랑’, 셋째 줄은 ‘파랑 초록 빨강 노랑’이 돼요. 그래서 가운데는 위 ‘빨강 노랑’, 아래 ‘초록 빨강’이에요.</p><p>대각선으로 같은 색이 이어지는 것도 같은 규칙에서 나온 모습이에요.</p>` },
 
 { id:"P4", line:"P", stars:3, title:"변신 기계",
@@ -399,7 +456,6 @@ const PROBLEMS = [
   },
   ask:"A → B → A를 지나서 34가 나왔다면, 처음에 넣은 카드는 몇일까요?",
   type:"number", answer:7, unit:"",
-  hint:"끝에서부터 거꾸로 거슬러 올라가 보세요. 마지막 기계 A를 거꾸로 돌리면 어떤 계산이 될까요?",
   explain:`<p>거꾸로 거슬러 가면 돼요. 마지막 A(×2)를 되돌리면 34 ÷ 2 = 17, B(+3)를 되돌리면 17 − 3 = 14, 처음 A를 되돌리면 14 ÷ 2 = <b>7</b>.</p><p>확인: 7 → 14 → 17 → 34. 결과에서 거꾸로 짚어 가는 것도 컴퓨터 과학자가 자주 쓰는 생각법이에요.</p>` },
 
 { id:"P5", line:"P", stars:3, title:"깜빡이는 전구",
@@ -413,7 +469,6 @@ const PROBLEMS = [
   },
   ask:"세 전구가 다시 동시에 켜지는 것은 처음으로 몇 초일까요?",
   type:"number", answer:60, unit:"초",
-  hint:"먼저 빨간 전구와 파란 전구가 함께 켜지는 때를 찾고, 그중에서 노란 전구도 켜지는 때를 찾아보세요.",
   explain:`<p>빨강과 파랑이 함께 켜지는 때는 12, 24, 36, 48, 60초…예요(4와 6이 함께 나눠지는 수).</p><p>노랑은 10, 20, 30, 40, 50, <b>60</b>초…에 켜지니까, 셋이 처음으로 다시 만나는 때는 <b>60초</b>예요.</p><p>그림처럼 표로 늘어놓아 보면 규칙이 잘 보여요. 셋의 공배수 가운데 가장 작은 수(최소공배수)를 찾은 셈이에요.</p>` },
 
 /* ---------- 추상화선 ---------- */
@@ -421,7 +476,6 @@ const PROBLEMS = [
   story:`<p>점 카드 다섯 장이 있어요. 점의 수는 오른쪽부터 1, 2, 4, 8, 16개로 하나 옆으로 갈 때마다 <b>두 배</b>예요.</p><p>카드를 눌러 앞면(점이 보임)과 뒷면을 바꿀 수 있어요. 앞면인 카드의 점만 셉니다.</p>`,
   ask:"앞면 카드의 점을 모두 더해 19가 되도록 카드를 뒤집어 보세요.",
   type:"bits", values:[16,8,4,2,1], target:19,
-  hint:"가장 큰 카드부터 생각해 보세요. 16을 쓰면 얼마가 남나요?",
   explain:`<p>16을 앞면으로 하면 3이 남고, 3은 2 + 1이에요. 그래서 <b>16, 2, 1</b> 카드만 앞면이에요.</p><p>앞면을 1, 뒷면을 0으로 적으면 <b>10011</b>. 컴퓨터는 이렇게 0과 1만으로 모든 수를 나타내요. 이것을 ‘이진수’라고 해요.</p>` },
 
 { id:"D2", line:"D", stars:2, title:"숫자로 된 그림",
@@ -429,7 +483,6 @@ const PROBLEMS = [
   ask:"왼쪽 숫자대로 칸을 눌러 칠해 그림을 되살려 보세요.",
   type:"paint",
   rows:["1,2,1,2,1","0,7","0,7","1,5,1","2,3,2","3,1,3"],
-  hint:"한 줄의 수를 모두 더하면 언제나 7이에요. 0이 맨 앞에 있으면 첫 칸부터 검은색이에요.",
   explain:`<p>숫자대로 칠하면 <b>하트</b>가 나와요.</p><p>칸 42개를 하나하나 적는 대신 ‘같은 색이 몇 칸 이어지는지’만 적으니 훨씬 짧아져요. 실제로 팩스나 일부 그림 파일이 이런 방법(런 길이 부호화)으로 크기를 줄여요.</p>` },
 
 { id:"D3", line:"D", stars:2, title:"조건에 맞는 친구",
@@ -439,7 +492,6 @@ const PROBLEMS = [
     rows:[["다미","강아지","사과","걸어서"],["도치","고양이","포도","자전거"],["토리","없음","사과","버스"],["하루","강아지","딸기","버스"],["새봄","물고기","포도","걸어서"],["윤슬","고양이","사과","걸어서"]] },
   rule: r => (r[1]==="강아지"||r[1]==="고양이") && r[3]!=="걸어서",
   ask:"강아지나 고양이를 키우면서, 걸어서 오지 않는 친구를 모두 고르세요.",
-  hint:"조건을 둘로 나눠 보세요. ① 강아지나 고양이를 키운다 ② 걸어서 오지 않는다. 두 조건을 모두 지켜야 해요.",
   explain:`<p>① 강아지나 고양이를 키우는 친구: 다미, 도치, 하루, 윤슬.</p><p>② 이 가운데 걸어서 오지 않는 친구: <b>도치(자전거), 하루(버스)</b>.</p><p>‘~이거나(또는)’와 ‘~이면서(그리고)’, ‘~가 아닌’을 구분하는 것은 검색창이나 프로그램에 조건을 넣을 때 꼭 필요해요. 과일은 이 질문에 필요 없는 정보였어요.</p>` },
 
 { id:"D4", line:"D", stars:3, title:"스무고개 동물 카드",
@@ -447,7 +499,6 @@ const PROBLEMS = [
   fig: () => `<div style="display:grid;grid-template-columns:repeat(8,1fr);gap:6px;font-size:1.7rem;text-align:center;max-width:420px;width:100%" aria-label="동물 카드 16장" role="img">${Array.from("🐶🐱🐭🐹🐰🦊🐻🐼🐨🐯🦁🐮🐷🐸🐵🐔").map(a=>`<span style="background:#fff;border:1.5px solid #D3D9E2;border-radius:8px;padding:4px 0">${a}</span>`).join("")}</div>`,
   ask:"어떤 카드를 골랐든 반드시 맞히려면 질문을 최소 몇 번 해야 할까요?",
   type:"number", answer:4, unit:"번",
-  hint:"질문 하나로 남은 후보를 가장 많이 줄이려면, ‘예’와 ‘아니요’ 쪽 후보 수가 어떻게 나뉘어야 할까요?",
   explain:`<p>질문마다 후보를 <b>절반</b>으로 나누는 것이 가장 좋아요. 예를 들어 ‘윗줄에 있는 동물이야?’</p><p>16 → 8 → 4 → 2 → 1, 그래서 <b>4번</b>이면 반드시 맞혀요. 3번만으로는 많아야 8장까지만 가려낼 수 있어요.</p><p>‘곰이야?’처럼 한 장만 묻는 질문은 운이 나쁘면 15번까지 걸려요. 좋은 질문은 정보를 반으로 나누는 질문이에요.</p>` },
 
 { id:"D5", line:"D", stars:3, title:"마을 인터넷 선",
@@ -456,7 +507,6 @@ const PROBLEMS = [
   type:"graphedges",
   nodes:{ 가:[70,70], 나:[300,46], 다:[530,80], 라:[90,280], 마:[310,240], 바:[540,290] },
   edges:[["가","나",4],["나","다",5],["가","라",6],["가","마",7],["나","마",3],["다","마",6],["다","바",4],["라","마",2],["마","바",8]],
-  hint:"가장 짧은 선부터 하나씩 골라 보세요. 단, 이미 연결된 집끼리 또 잇는 선은 필요 없어요.",
   explain:`<p>짧은 선부터 차례로 고르되, 이미 이어진 집끼리 고리를 만드는 선은 건너뛰어요.</p><p>라–마(2), 나–마(3), 가–나(4), 다–바(4), 나–다(5). 이렇게 5개면 여섯 집이 모두 이어지고 합은 <b>18m</b>예요.</p><p>집이 여섯 개면 선은 다섯 개면 충분해요. 이런 연결을 ‘최소 신장 트리’라고 부르고, 전기·수도·통신망을 설계할 때 써요.</p>` },
 
 /* ---------- 분해·논리선 ---------- */
@@ -465,26 +515,36 @@ const PROBLEMS = [
   ask:"아래 카드를 하는 순서대로 눌러 차례를 맞춰 보세요.",
   type:"order",
   items:["냄비에 물 받기","가스 불 켜기","물이 끓으면 면과 스프 넣기","4분 더 끓이기","가스 불 끄기","그릇에 옮겨 담기"],
-  hint:"어떤 일은 다른 일이 끝나야만 할 수 있어요. ‘불을 끄기 전에 꼭 해야 하는 일’을 생각해 보세요.",
   explain:`<p>물 받기 → 불 켜기 → 면과 스프 넣기 → 4분 끓이기 → 불 끄기 → 그릇에 담기.</p><p>큰 일을 작은 단계로 <b>나누면</b> 빠진 단계가 없는지 확인하기 쉽고, 다른 사람도 그대로 따라 할 수 있어요.</p>` },
 
 { id:"L2", line:"L", stars:2, title:"누가 꽃병을 깼을까",
   story:`<p>교실 꽃병이 깨졌어요. 깬 친구는 <b>한 명</b>이에요. 세 친구가 이렇게 말했어요.</p>
-  <p><b>다미</b>: “토리가 깼어.”<br><b>도치</b>: “나는 안 깼어.”<br><b>토리</b>: “다미는 거짓말을 하고 있어.”</p>
   <p>그런데 세 명 가운데 <b>딱 한 명만</b> 참말을 했어요.</p>`,
+  fig: () => {
+    const who=[["🦦","다미",["토리가","깼어."]],["🦔","도치",["나는","안 깼어."]],["🐰","토리",["다미는 거짓말을","하고 있어."]]]; let s="";
+    who.forEach(([em,nm,lines],i)=>{ const x=70+i*140;
+      s+=`<rect x="${x-66}" y="4" width="132" height="66" rx="14" fill="#fff" stroke="#18212F" stroke-width="2"/><path d="M${x-9} 69 l9 15 l8 -15" fill="#fff" stroke="#18212F" stroke-width="2" stroke-linejoin="round"/><rect x="${x-8}" y="66" width="15" height="5" fill="#fff"/>`;
+      lines.forEach((t,j)=>{ s+=`<text x="${x}" y="${32+j*24}" text-anchor="middle" font-size="17" font-weight="600" fill="#18212F">${t}</text>`; });
+      s+=`<circle cx="${x}" cy="128" r="34" fill="#EEF1F5" stroke="#23974A" stroke-width="3"/><text x="${x}" y="142" text-anchor="middle" font-size="38">${em}</text><text x="${x}" y="186" text-anchor="middle" font-size="18" font-weight="600" fill="#18212F">${nm}</text>`; });
+    return svg(420,196,s,"다미: 토리가 깼어. 도치: 나는 안 깼어. 토리: 다미는 거짓말을 하고 있어.");
+  },
   ask:"꽃병을 깬 친구는 누구일까요?",
   type:"choice",
   options:[{html:"다미"},{html:"도치",ok:true},{html:"토리"}],
-  hint:"한 명씩 ‘이 친구가 깼다면?’ 하고 가정해 보세요. 그때 참말을 한 사람이 몇 명인지 세어 보세요.",
   explain:`<p>한 명씩 범인이라고 가정해 보면</p><p>다미가 깼다면: 도치·토리 말이 참 → 참말 2명 ✗<br>도치가 깼다면: 토리 말만 참 → 참말 1명 ✓<br>토리가 깼다면: 다미·도치 말이 참 → 참말 2명 ✗</p><p>그래서 <b>도치</b>예요. 모든 경우를 빠짐없이 나눠 하나씩 확인하는 것도 강력한 생각 도구예요.</p>` },
 
 { id:"L3", line:"L", stars:2, title:"영화관 자리",
   story:`<p>하나, 두리, 세찬, 네오가 영화관에 나란히 앉았어요. 단서는 이것뿐이에요.</p>
   <p>① 하나는 맨 끝자리에 앉지 않았다.<br>② 두리는 세찬의 바로 오른쪽에 앉았다.<br>③ 네오는 하나보다 왼쪽에 앉았다.</p>`,
+  fig: () => {
+    let s=`<rect x="40" y="6" width="420" height="18" rx="4" fill="#1F2A44"/><text x="250" y="20" text-anchor="middle" font-size="12" fill="#fff">스크린</text>`;
+    for(let i=0;i<4;i++){ const x=70+i*100; s+=`<rect x="${x}" y="52" width="60" height="50" rx="10" fill="#23974A"/><rect x="${x-6}" y="94" width="72" height="18" rx="6" fill="#1B7A3B"/><text x="${x+30}" y="84" text-anchor="middle" font-size="20" font-weight="600" fill="#fff">${i+1}</text>`; }
+    s+=`<text x="40" y="140" font-size="15" fill="#566173">← 왼쪽</text><text x="460" y="140" text-anchor="end" font-size="15" fill="#566173">오른쪽 →</text>`;
+    return svg(500,150,s,"스크린 앞에 1번부터 4번까지 의자가 왼쪽에서 오른쪽으로 놓여 있어요");
+  },
   ask:"왼쪽 자리부터 앉은 친구를 차례로 눌러 보세요.",
   type:"order", seatLabels:true,
   items:["네오","하나","세찬","두리"],
-  hint:"‘세찬–두리’는 늘 붙어 다니는 한 덩어리로 생각해 보세요. 하나는 2번이나 3번 자리예요.",
   explain:`<p>①에서 하나는 2번이나 3번 자리예요.</p><p>하나가 3번이면 ‘세찬–두리’ 덩어리가 들어갈 붙은 두 자리가 없어요(1·2번에 넣으면 네오가 4번이 되어 ③에 어긋나요). 그래서 하나는 <b>2번</b>, ③에 따라 네오는 <b>1번</b>, 남은 3·4번에 세찬, 두리.</p><p>답: <b>네오, 하나, 세찬, 두리</b>. 가장 확실한 단서부터 써서 경우를 좁혀 갔어요.</p>` },
 
 { id:"L4", line:"L", stars:3, title:"생일 파티 준비",
@@ -496,7 +556,6 @@ const PROBLEMS = [
   <p style="margin-top:10px">혼자 하면 모두 140분이 걸려요.</p>`,
   ask:"둘이 나눠서 하면 가장 빨리 몇 분 만에 끝낼 수 있을까요?",
   type:"number", answer:80, unit:"분",
-  hint:"사람이 아무리 많아도 꼭 차례대로 해야 하는 일들의 줄기가 있어요. 가장 긴 줄기를 찾아보세요.",
   explain:`<p>‘장보기 30분 → 케이크 40분 → 상 차리기 10분’은 꼭 차례대로 해야 해서 <b>80분</b>보다 빨리 끝낼 수는 없어요.</p><p>80분이면 충분할까요? 다미는 장보기(0~30분) → 케이크(30~70분) → 상 차리기(70~80분). 토리는 풍선(0~20분) → 장식(20~40분) → 샌드위치(40~60분). 모두 <b>80분</b>에 끝나요.</p><p>일을 나누고 ‘무엇이 무엇을 기다리는지’ 따져 보면, 사람을 더 늘려도 빨라지지 않는 부분이 보여요.</p>` },
 
 { id:"L5", line:"L", stars:3, title:"가짜 동전 찾기",
@@ -509,7 +568,6 @@ const PROBLEMS = [
   },
   ask:"저울을 최소 몇 번 쓰면 가짜 동전을 반드시 찾을 수 있을까요?",
   type:"number", answer:2, unit:"번",
-  hint:"저울을 한 번 쓰면 결과는 세 가지예요. 왼쪽이 가볍다, 오른쪽이 가볍다, 똑같다.",
   explain:`<p>동전을 3개씩 세 묶음으로 나눠요. 두 묶음을 저울에 올려서 한쪽이 가벼우면 그 묶음에, 똑같으면 올리지 않은 묶음에 가짜가 있어요. 한 번에 9개가 3개로 줄어요.</p><p>남은 3개 중 2개를 올리면 같은 방법으로 1개가 남아요. 그래서 <b>2번</b>이면 돼요.</p><p>둘로 나누지 않고 <b>셋으로</b> 나눈 것이 핵심이에요. 결과가 셋이니까 후보도 셋으로 나눌 수 있어요.</p>` },
 ];
 
@@ -547,8 +605,81 @@ function drawGraph(p, color){
 }
 const onActivate=(el,fn)=>{ el.addEventListener("click",fn); el.addEventListener("keydown",e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); fn(); } }); };
 
+function boatMin(p){
+  const ids=p.chars.map(c=>c.id), C=Object.fromEntries(p.chars.map(c=>[c.id,c])), n=ids.length, subs=[];
+  for(let m=1;m<(1<<n);m++){ const s=ids.filter((_,i)=>m>>i&1); if(p.cap&&s.length>p.cap) continue; if(p.maxW&&s.reduce((a,x)=>a+C[x].w,0)>p.maxW) continue; if(!s.some(x=>C[x].row!==false)) continue; subs.push(s); }
+  const key=(L,side)=>[...L].sort().join()+"|"+side; let q=[[new Set(ids),0,0]]; const seen=new Set([key(q[0][0],0)]);
+  while(q.length){ const [L,side,d]=q.shift(); if(!L.size) return d; const here=side===0?L:new Set(ids.filter(x=>!L.has(x)));
+    for(const s of subs){ if(!s.every(x=>here.has(x))) continue; const N=new Set(L); s.forEach(x=>side===0?N.delete(x):N.add(x));
+      if(p.rule&&(p.rule(N)||p.rule(new Set(ids.filter(x=>!N.has(x)))))) continue; const k=key(N,1-side); if(!seen.has(k)){ seen.add(k); q.push([N,1-side,d+1]); } } }
+  return Infinity;
+}
 /* ================= 문제 엔진 ================= */
 const ENGINES = {
+  boat(p, host){
+    const ids=p.chars.map(c=>c.id), C=Object.fromEntries(p.chars.map(c=>[c.id,c]));
+    const fresh=()=>({L:new Set(ids),side:0,boat:[],n:0,time:0,dead:null});
+    let st=fresh(), hist=[], moving=false;
+    const scene=h("div",{class:"scene"}), bankL=h("div",{class:"toks"}), bankR=h("div",{class:"toks"});
+    const boatEl=h("div",{class:"boat"}), river=h("div",{class:"river"},boatEl);
+    scene.append(h("div",{class:"bank"},h("div",{class:"tag"},"출발 강가"),bankL),river,h("div",{class:"bank"},h("div",{class:"tag"},"도착 강가"),bankR));
+    const stat=h("div",{class:"bstat"}), msg=h("div",{class:"bmsg","aria-live":"polite"});
+    const sub=c=> c.w!=null?`${c.w}kg`: c.t!=null?`${c.t}분`: "";
+    const say=(t,bad)=>{ msg.textContent=t||""; msg.classList.toggle("bad",!!bad); };
+    const wsum=()=>st.boat.reduce((a,x)=>a+(C[x].w||0),0);
+    const tok=(id,where)=>{ const c=C[id]; const b=h("button",{class:"tok",type:"button","aria-label":`${id}${sub(c)?" "+sub(c):""}${where==="boat"?", 배에서 내리기":", 배에 태우기"}`},
+        h("span",{class:"em","aria-hidden":"true"},c.em),h("span",{class:"nm","aria-hidden":"true"},id+(sub(c)?" "+sub(c):"")));
+      b.onclick=()=>tap(id,where); return b; };
+    const onSide=side=> ids.filter(x=> (side===0)===st.L.has(x) && !st.boat.includes(x));
+    const draw=()=>{
+      bankL.replaceChildren(...onSide(0).map(x=>tok(x,0)));
+      bankR.replaceChildren(...onSide(1).map(x=>tok(x,1)));
+      [...bankL.children].forEach(b=>b.classList.toggle("off",st.side!==0));
+      [...bankR.children].forEach(b=>b.classList.toggle("off",st.side!==1));
+      boatEl.classList.toggle("far",st.side===1);
+      boatEl.replaceChildren(...(st.boat.length?st.boat.map(x=>tok(x,"boat")):[h("span",{class:"empty"},"빈 배")]));
+      if(p.maxW) boatEl.append(h("span",{class:"load"},`${wsum()} / ${p.maxW}kg`));
+      scene.classList.toggle("oops",!!st.dead);
+      stat.replaceChildren(h("span",{},`배가 움직인 횟수 ${st.n}번`+(p.limit?` / ${p.limit}번`:"")), p.timeLimit?h("span",{},`걸린 시간 ${st.time}분 / ${p.timeLimit}분`):"");
+    };
+    const tap=(id,where)=>{
+      if(moving) return; if(st.dead){ say("규칙을 어겼어요. ‘처음부터’를 눌러 다시 해 보세요.",true); return; }
+      if(where==="boat"){ st.boat=st.boat.filter(x=>x!==id); say(""); draw(); return; }
+      if(where!==st.side){ say("배가 반대쪽 강가에 있어요."); return; }
+      if(p.cap&&st.boat.length>=p.cap){ say(`배에는 ${p.cap}명까지만 탈 수 있어요.`); return; }
+      if(p.maxW&&wsum()+C[id].w>p.maxW){ say(`배에는 ${p.maxW}kg까지만 탈 수 있어요.`); return; }
+      st.boat.push(id); say(""); draw();
+    };
+    const go=async()=>{
+      if(moving||st.dead) { if(st.dead) say("규칙을 어겼어요. ‘처음부터’를 눌러 다시 해 보세요.",true); return; }
+      if(!st.boat.length){ say("배에 누군가 타야 움직일 수 있어요."); return; }
+      if(!st.boat.some(x=>C[x].row!==false)){ say("노를 저을 수 있는 친구가 타야 해요."); return; }
+      hist.push({L:new Set(st.L),side:st.side,boat:[...st.boat],n:st.n,time:st.time,dead:null});
+      moving=true; say("");
+      [...bankL.children,...bankR.children].forEach(b=>b.disabled=true);
+      boatEl.classList.toggle("far",st.side===0);
+      await sleep(650);
+      for(const x of st.boat){ st.side===0?st.L.delete(x):st.L.add(x); }
+      st.time+=Math.max(...st.boat.map(x=>C[x].t||0)); st.boat=[]; st.side=1-st.side; st.n++;
+      if(p.rule){ const R=new Set(ids.filter(x=>!st.L.has(x))); st.dead=p.rule(st.L)||p.rule(R); }
+      moving=false; draw();
+      if(st.dead) say("앗! "+st.dead,true);
+      else if(st.L.size===0) say("모두 건너편에 도착했어요. ‘확인하기’를 눌러 보세요.");
+    };
+    draw();
+    host.append(scene,stat,msg,h("div",{class:"row"},
+      h("button",{class:"btn",type:"button",onclick:go},"배 출발"),
+      h("button",{class:"btn ghost",type:"button",onclick:()=>{ if(moving||!hist.length) return; const s0=hist.pop(); st={...s0,boat:[]}; say(""); draw(); }},"한 번 되돌리기"),
+      h("button",{class:"btn ghost",type:"button",onclick:()=>{ if(moving) return; st=fresh(); hist=[]; say(""); draw(); }},"처음부터")));
+    return ()=>{
+      if(st.dead) return {ok:false,msg:"규칙을 어긴 채로는 끝낼 수 없어요."};
+      if(st.L.size||st.boat.length) return {need:"모두 도착 강가로 옮긴 뒤 확인해 주세요."};
+      if(p.limit&&st.n>p.limit) return {ok:false,msg:`배를 ${st.n}번 움직였어요. ${p.limit}번이어야 해요.`};
+      if(p.timeLimit&&st.time>p.timeLimit) return {ok:false,msg:`${st.time}분이 걸렸어요. ${p.timeLimit}분 안에 건너야 해요.`};
+      if(p.optimal){ const best=boatMin(p); if(st.n>best) return {ok:false,msg:`배를 ${st.n}번 움직였어요.`}; }
+      return {ok:true,msg:p.timeLimit?`${st.time}분 만에 모두 건넜어요.`:`배를 ${st.n}번 움직여 모두 건넜어요.`};
+    };
+  },
   choice(p, host){
     let pick=-1; const wrap=h("div",{class:"opts",role:"radiogroup","aria-label":p.ask});
     const btns=p.options.map((o,i)=>{ const b=h("button",{class:"opt",type:"button",role:"radio","aria-checked":"false","aria-pressed":"false","aria-label":o.aria||null,html:o.html,onclick:()=>{pick=i;btns.forEach((x,j)=>{x.setAttribute("aria-pressed",j===i);x.setAttribute("aria-checked",j===i);});}}); return b; });
@@ -609,7 +740,7 @@ const ENGINES = {
       if(fail) return {ok:false,msg:fail};
       if(got.size<total) return {ok:false,msg:`먼지 ${total}개 가운데 ${got.size}개만 치웠어요.`};
       if(p.map[y][x]!=="C") return {ok:false,msg:"먼지는 다 치웠는데 충전기에서 끝나지 않았어요."};
-      if(prog.length>p.limit) return {ok:false,msg:`성공했지만 명령이 ${prog.length}개예요. ${p.limit}개 이하로 줄여 보세요.`};
+      if(prog.length>p.limit) return {ok:false,msg:`명령이 ${prog.length}개예요. ${p.limit}개 이하여야 해요.`};
       return {ok:true,msg:`명령 ${prog.length}개로 성공했어요.`};
     };
   },
@@ -619,7 +750,7 @@ const ENGINES = {
     const cards=p.values.map((v,i)=>{ const b=h("button",{class:"card",type:"button","aria-pressed":"true","aria-label":`점 ${v}개 카드`},h("div",{class:"dots"},...Array.from({length:v},()=>h("i"))),h("div",{class:"v"},v+""));
       b.onclick=()=>{ on[i]=!on[i]; b.setAttribute("aria-pressed",on[i]); upd(); }; return b; });
     host.append(h("div",{class:"cards"},...cards),sum); upd();
-    return ()=>{ const s=p.values.reduce((a,v,i)=>a+(on[i]?v:0),0); return s===p.target?{ok:true}:{ok:false,msg:`지금 합은 ${s}이에요.`}; };
+    return ()=>{ const s=p.values.reduce((a,v,i)=>a+(on[i]?v:0),0); return {ok:s===p.target}; };
   },
   paint(p, host){
     const target=p.rows.map(r=>{ const out=[]; r.split(",").map(Number).forEach((n,i)=>{ for(let k=0;k<n;k++) out.push(i%2===1); }); return out; });
@@ -628,7 +759,7 @@ const ENGINES = {
     target.forEach((r,y)=>{ box.append(h("div",{class:"code"},p.rows[y].replace(/,/g," "))); const row=h("div",{class:"cells",style:`grid-template-columns:repeat(${Wd},1fr)`});
       r.forEach((_,x)=>{ const b=h("button",{class:"px",type:"button","aria-pressed":"false","aria-label":`${y+1}줄 ${x+1}칸`}); b.onclick=()=>{ state[y][x]=!state[y][x]; b.setAttribute("aria-pressed",state[y][x]); }; row.append(b); }); box.append(row); });
     host.append(box);
-    return ()=>{ let wrong=0; target.forEach((r,y)=>r.forEach((v,x)=>{ if(v!==state[y][x]) wrong++; })); return wrong===0?{ok:true}:{ok:false,msg:`아직 ${wrong}칸이 숫자와 달라요.`}; };
+    return ()=>{ let wrong=0; target.forEach((r,y)=>r.forEach((v,x)=>{ if(v!==state[y][x]) wrong++; })); return {ok:wrong===0}; };
   },
   chips(p, host){
     const t=p.table; const tbl=h("table",{class:"data"},h("tr",{},...t.head.map(x=>h("th",{},x))),...t.rows.map(r=>h("tr",{},...r.map(x=>h("td",{},x)))));
@@ -660,7 +791,7 @@ const ENGINES = {
       h("button",{class:"btn ghost",type:"button",onclick:()=>{ path=[p.start]; draw(); }},"처음부터")));
     return ()=>{
       if(path[path.length-1]!==p.goal) return {need:`${p.goal}까지 길을 이어 주세요.`};
-      return total()===best?{ok:true}:{ok:false,msg:`${total()}분 걸리는 길이에요. 더 빠른 길이 있어요.`};
+      return {ok:total()===best};
     };
   },
   graphedges(p, host){
@@ -678,7 +809,7 @@ const ENGINES = {
       let sum=0; for(const i of sel){ const [a,b,w]=p.edges[i]; par[f(a)]=f(b); sum+=w; }
       const roots=new Set(Object.keys(p.nodes).map(f));
       if(roots.size>1) return {ok:false,msg:"아직 연결되지 않은 집이 있어요."};
-      if(sum>best) return {ok:false,msg:`모든 집이 이어졌어요! 그런데 ${sum}m보다 더 짧게 할 수 있어요.`};
+      if(sum>best) return {ok:false};
       return {ok:true};
     };
   },
@@ -699,7 +830,7 @@ function renderHome(){
     host.append(sec);
   }
   const n=Object.keys(save.solved).filter(id=>PROBLEMS.some(p=>p.id===id)).length;
-  $("#doneN").textContent=n; $("#doneBar").style.width=(n/20*100)+"%";
+  $("#doneN").textContent=n; $("#totalN").textContent=`/ ${PROBLEMS.length}역 도착`; $("#doneBar").style.width=(n/PROBLEMS.length*100)+"%";
 }
 
 /* ================= 화면: 역(문제) ================= */
@@ -724,7 +855,7 @@ function renderStation(p){
   paper.append(h("p",{class:"ask"},p.ask));
   const zone=h("div"); paper.append(zone);
   const check=ENGINES[p.type](p,zone);
-  const fb=h("div",{"aria-live":"polite"}); let tries=0;
+  const fb=h("div",{"aria-live":"polite"});
   const btn=h("button",{class:"btn main",type:"button",id:"checkBtn"},p.type==="robot"?"실행하고 확인하기":"확인하기");
   btn.onclick=async()=>{
     btn.disabled=true; const r=await check(); btn.disabled=false;
@@ -734,10 +865,7 @@ function renderStation(p){
       fb.replaceChildren(h("div",{class:"feedback ok"},h("h3",{},"정답이에요!"),r.msg?h("p",{},r.msg):null,h("div",{html:p.explain}),h("div",{class:"tool",html:"이 문제의 생각 도구 · "+TOOLS[p.line]}),
         h("div",{class:"row"},next?h("button",{class:"btn main",type:"button",onclick:go(next)},`다음 역: ${next.title}`):h("button",{class:"btn main",type:"button",onclick:()=>{location.hash="";}},"종점! 노선도로 돌아가기"))));
     } else {
-      tries++;
-      const box=h("div",{class:"feedback no"},h("h3",{},"아직 아니에요"),r.msg?h("p",{},r.msg):null,h("p",{},"도움말: "+p.hint));
-      if(tries>=2){ const ex=h("div",{hidden:true,html:p.explain}); box.append(h("div",{class:"row"},h("button",{class:"btn ghost",type:"button",onclick:e=>{ex.hidden=false;e.target.remove();}},"해설 보기")),ex); }
-      fb.replaceChildren(box);
+      fb.replaceChildren(h("div",{class:"feedback no"},h("h3",{},"정답이 아니에요"),r.msg?h("p",{},r.msg):null,h("p",{},"다시 생각해 보세요.")));
     }
     fb.scrollIntoView({behavior:reduced?"auto":"smooth",block:"nearest"});
   };
