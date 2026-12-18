@@ -16,7 +16,7 @@
 :root{
   --bg:#EEF1F5; --panel:#FFFFFF; --ink:#18212F; --ink-soft:#566173; --rule:#D3D9E2;
   --sign:#1F2A44; --sign-soft:#9DA9C2;
-  --B:#7B4FC4; --A:#E1393B; --P:#1C86D1; --D:#E59A00; --L:#23974A;
+  --H:#0E7C86; --B:#7B4FC4; --A:#E1393B; --P:#1C86D1; --D:#E59A00; --L:#23974A;
   --ok:#1E7F45; --ok-bg:#E3F4EA; --no:#B3361F; --no-bg:#FBEAE5;
   --focus:#1C86D1;
 }
@@ -45,8 +45,8 @@ button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:tra
 .line-head h2{font-size:1.6rem}
 .line-head .d{color:var(--ink-soft);font-size:.95rem;line-height:1.4}
 .line-head .n{margin-left:auto;font-weight:600;color:var(--ink-soft);font-size:.95rem;white-space:nowrap}
-.track{position:relative;display:grid;grid-template-columns:repeat(5,1fr);margin-top:14px;padding-top:4px}
-.track::before{content:"";position:absolute;left:10%;right:10%;top:22px;height:10px;border-radius:5px;background:var(--lc)}
+.track{position:relative;display:grid;grid-template-columns:repeat(var(--n,5),1fr);margin-top:14px;padding-top:4px}
+.track::before{content:"";position:absolute;left:calc(50% / var(--n,5));right:calc(50% / var(--n,5));top:22px;height:10px;border-radius:5px;background:var(--lc)}
 .st{position:relative;background:none;border:0;padding:0 2px 6px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;border-radius:12px}
 .st .dot{width:38px;height:38px;border-radius:50%;background:#fff;border:6px solid var(--lc);display:grid;place-items:center;font-weight:600;font-size:.8rem;transition:transform .12s}
 .st:hover .dot{transform:scale(1.08)}
@@ -227,7 +227,7 @@ table.data th{font-weight:600;color:var(--ink-soft);font-size:.85rem}
   <main id="home">
     <header class="hero">
       <h1><svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#1F2A44"/><path d="M10 40 L26 24 L38 36 L54 20" stroke="#EFA20B" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="26" cy="24" r="6" fill="#fff" stroke="#E1393B" stroke-width="4"/><circle cx="38" cy="36" r="6" fill="#fff" stroke="#1C86D1" stroke-width="4"/></svg>생각 지하철</h1>
-      <p>그림을 보고 직접 움직여 보며 푸는 컴퓨팅 사고력 퍼즐 <span id="totalWord">스물다섯</span> 문제. 아무 노선, 아무 역에서나 내려 풀어 보세요. 별이 많을수록 어려워요.</p>
+      <p>그림을 보고 직접 움직여 보며 푸는 컴퓨팅 사고력 퍼즐 <span id="totalWord">28</span>문제. 아무 노선, 아무 역에서나 내려 풀어 보세요. 별이 많을수록 어려워요.</p>
       <div class="ride"><span class="big" id="doneN">0</span><span id="totalN">/ 25역 도착</span><span class="bar" aria-hidden="true"><i id="doneBar"></i></span></div>
     </header>
     <div id="lines"></div>
@@ -281,6 +281,7 @@ const LINES = {
   P:{ name:"패턴선",     short:"패", color:"#1C86D1", desc:"되풀이되는 규칙을 찾아요" },
   D:{ name:"추상화선",   short:"추", color:"#E59A00", desc:"꼭 필요한 것만 남겨 나타내요" },
   L:{ name:"분해·논리선", short:"논", color:"#23974A", desc:"큰 문제를 쪼개고 차근차근 따져요" },
+  H:{ name:"도전선", short:"도", color:"#0E7C86", desc:"긴 이야기를 꼼꼼히 읽고 푸는 어려운 문제" },
 };
 const TOOLS = {
   B:"<b>상태와 규칙 따지기</b>: 지금 누가 어디에 있는지(상태)를 정확히 보고, 규칙을 어기지 않는 다음 수를 하나씩 따져 목표까지 가는 차례를 찾는 것",
@@ -569,6 +570,82 @@ const PROBLEMS = [
   ask:"저울을 최소 몇 번 쓰면 가짜 동전을 반드시 찾을 수 있을까요?",
   type:"number", answer:2, unit:"번",
   explain:`<p>동전을 3개씩 세 묶음으로 나눠요. 두 묶음을 저울에 올려서 한쪽이 가벼우면 그 묶음에, 똑같으면 올리지 않은 묶음에 가짜가 있어요. 한 번에 9개가 3개로 줄어요.</p><p>남은 3개 중 2개를 올리면 같은 방법으로 1개가 남아요. 그래서 <b>2번</b>이면 돼요.</p><p>둘로 나누지 않고 <b>셋으로</b> 나눈 것이 핵심이에요. 결과가 셋이니까 후보도 셋으로 나눌 수 있어요.</p>` },
+/* ---------- 도전선 (읽기 많은 고난도) ---------- */
+{ id:"H1", line:"H", stars:3, title:"좁은 골목 주차장",
+  story:`<p>시장 옆에는 폭이 차 한 대만큼 좁고 <b>끝이 막힌</b> 골목 주차장이 있어요. 차는 골목 입구 한 곳으로만 들어오고 나갈 수 있어요. 골목 안에서는 차를 돌리거나 다른 차를 앞지를 수 없어서, 어떤 차가 나가려면 그 차와 입구 사이에 다른 차가 한 대도 없어야 해요. 골목이 좁아서 한꺼번에 <b>3대까지만</b> 들어갈 수 있어요.</p>
+  <p>오늘 아침 차 다섯 대가 <b>1번, 2번, 3번, 4번, 5번</b> 순서로 도착해 차례로 골목에 들어갔어요. 도착한 순서는 바뀌지 않아요. 다만 어떤 차는 다음 차가 들어오기 전에 볼일을 마치고 먼저 나가기도 했어요. 골목이 꽉 차 있으면 다음 차는 안에 있던 차가 나갈 때까지 입구 밖에서 기다려요.</p>
+  <p>관리인 아저씨는 차가 <b>나간 순서</b>를 공책에 적어 두었어요. 그런데 공책을 빌려 본 네 친구가 저마다 다르게 옮겨 적었어요.</p>`,
+  fig: () => {
+    let s=`<rect x="0" y="150" width="480" height="56" fill="#C9CFD8"/><text x="470" y="198" text-anchor="end" font-size="14" fill="#566173">큰길</text>`+
+      `<rect x="318" y="14" width="72" height="140" fill="#C9CFD8"/><rect x="306" y="4" width="96" height="12" fill="#5D6676"/><rect x="306" y="4" width="12" height="146" fill="#5D6676"/><rect x="390" y="4" width="12" height="146" fill="#5D6676"/>`+
+      `<text x="414" y="20" font-size="15" font-weight="600" fill="#18212F">막힌 끝</text><text x="414" y="148" font-size="15" font-weight="600" fill="#18212F">입구</text><path d="M410 142 h-14" stroke="#18212F" stroke-width="2"/>`;
+    [0,1,2].forEach(i=>{ s+=`<rect x="330" y="${22+i*42}" width="48" height="36" rx="6" fill="none" stroke="#fff" stroke-width="2.5" stroke-dasharray="6 5"/>`; });
+    const car=(x,y,n)=>`<rect x="${x}" y="${y}" width="48" height="30" rx="8" fill="#0E7C86"/><rect x="${x+30}" y="${y+5}" width="10" height="20" rx="3" fill="#BFE7EA"/><text x="${x+18}" y="${y+21}" text-anchor="middle" font-size="16" font-weight="600" fill="#fff">${n}</text>`;
+    [1,2,3,4,5].forEach((n,i)=>{ s+=car(250-i*56,163,n); });
+    s+=`<path d="M302 178 q24 0 24 -22" stroke="#18212F" stroke-width="2.5" fill="none" marker-end="url(#ah)"/><defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#18212F"/></marker></defs>`;
+    s+=`<text x="150" y="146" text-anchor="middle" font-size="14" fill="#566173">기다리는 차 (1번이 맨 앞)</text>`;
+    return svg(480,210,s,"끝이 막힌 좁은 골목에 자리가 3개 있고, 골목 입구 앞 큰길에 1번부터 5번 차가 1번이 맨 앞에 오도록 줄 서 있어요");
+  },
+  ask:"실제로 일어날 수 있는 ‘나간 순서’를 옮겨 적은 친구는 누구일까요?",
+  type:"choice",
+  options:[["다미","3 → 2 → 1 → 5 → 4",true],["도치","4 → 5 → 3 → 2 → 1"],["토리","3 → 5 → 1 → 4 → 2"],["하루","1 → 5 → 4 → 3 → 2"]].map(([n,o,ok])=>({html:`<span>${n}</span><span style="font-weight:400">${o}</span>`,ok})),
+  explain:`<p><b>다미</b>만 가능해요. 1·2·3번이 들어간 뒤 3, 2, 1번 순서로 나가고, 4·5번이 들어간 뒤 5, 4번 순서로 나가면 돼요. 골목에는 언제나 3대 이하였어요.</p>
+  <p><b>도치</b>: 4번이 가장 먼저 나가려면 1·2·3·4번이 한꺼번에 골목에 있어야 해요. 4대라서 안 돼요.<br><b>토리</b>: 5번이 나간 다음 입구 쪽에 4번이 있어서 1번은 나갈 수 없어요.<br><b>하루</b>: 1번이 나간 뒤 5번이 먼저 나가려면 2·3·4·5번이 한꺼번에 있어야 해요. 역시 4대예요.</p>
+  <p>끝이 막힌 골목처럼 <b>마지막에 들어간 것이 가장 먼저 나오는</b> 구조를 컴퓨터에서는 ‘스택’이라고 불러요.</p>`,
+  tool:"<b>자료 구조(스택)</b>: 마지막에 넣은 것을 가장 먼저 꺼내는 구조. 문서 프로그램의 ‘되돌리기’도 쌓아 둔 기록을 맨 위에서부터 꺼내요." },
+
+{ id:"H2", line:"H", stars:3, title:"구슬 공장의 네 방",
+  story:`<p>구슬 공장에는 방 네 개(가, 나, 다, 라)를 미끄럼틀로 이은 분류 기계가 있어요. 구슬 줄을 기계에 넣으면 작은 로봇이 <b>‘가’ 방에서 출발</b>해, 줄의 <b>왼쪽 구슬부터 하나씩</b> 꺼내 보며 방을 옮겨 다녀요.</p>
+  <p>로봇은 빨간 구슬을 꺼내면 지금 있는 방에서 나가는 <b>빨간 화살표</b>를, 파란 구슬을 꺼내면 <b>파란 화살표(점선)</b>를 따라 옆방으로 가요. 화살표가 제자리로 돌아오는 방에서는 그 방에 그대로 머물러요. 로봇은 지금 있는 방과 방금 꺼낸 구슬만 보고 움직이고, 앞에서 어떤 구슬이 나왔는지는 기억하지 못해요.</p>
+  <p>구슬을 모두 꺼냈을 때 로봇이 <b>‘라’ 방</b>에 있으면 그 구슬 줄은 <b>금 상자</b>에 담기고, 다른 방에 있으면 일반 상자에 담겨요.</p>`,
+  fig: () => {
+    const P={가:[130,170],나:[290,62],다:[460,62],라:[290,262]}, r=34, RED="#E1393B", BLUE="#1C86D1";
+    const arc=(a,b,bend,col,dash)=>{ const [x1,y1]=P[a],[x2,y2]=P[b], mx=(x1+x2)/2, my=(y1+y2)/2, dx=x2-x1, dy=y2-y1, L=Math.hypot(dx,dy), cx=mx-dy/L*bend, cy=my+dx/L*bend;
+      const sh=(x,y,tx,ty)=>{const d=Math.hypot(tx-x,ty-y);return [x+(tx-x)/d*(r+3),y+(ty-y)/d*(r+3)];};
+      const [sx,sy]=sh(x1,y1,cx,cy),[ex,ey]=sh(x2,y2,cx,cy), lx=.25*sx+.5*cx+.25*ex, ly=.25*sy+.5*cy+.25*ey;
+      return `<path d="M${sx} ${sy} Q${cx} ${cy} ${ex} ${ey}" stroke="${col}" stroke-width="3.5" fill="none" ${dash?'stroke-dasharray="8 5"':""} marker-end="url(#${col===RED?"mr":"mb"})"/><circle cx="${lx}" cy="${ly}" r="9" fill="${col}" stroke="#fff" stroke-width="2"/>`; };
+    const loop=(a,side,col,dash)=>{ const [x,y]=P[a], sgn=side==="L"?-1:1, x0=x+sgn*r*.7, y0=y-r*.7, x3=x+sgn*r*.7, y3=y+r*.7;
+      return `<path d="M${x0} ${y0} C${x+sgn*110} ${y-60} ${x+sgn*110} ${y+60} ${x3} ${y3}" stroke="${col}" stroke-width="3.5" fill="none" ${dash?'stroke-dasharray="8 5"':""} marker-end="url(#${col===RED?"mr":"mb"})"/><circle cx="${x+sgn*86}" cy="${y}" r="9" fill="${col}" stroke="#fff" stroke-width="2"/>`; };
+    let s=`<defs><marker id="mr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto"><path d="M0 0L10 5L0 10z" fill="${RED}"/></marker><marker id="mb" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="${BLUE}"/></marker></defs>`;
+    s+=arc("가","나",-26,RED)+arc("나","가",-26,BLUE,1)+arc("나","다",0,RED)+arc("다","라",0,BLUE,1)+arc("라","나",0,RED)+arc("라","가",0,BLUE,1)+loop("가","L",BLUE,1)+loop("다","R",RED);
+    for(const [n,[x,y]] of Object.entries(P)){ const gold=n==="라"; s+=`<circle cx="${x}" cy="${y}" r="${r}" fill="${gold?"#F2B705":"#fff"}" stroke="#18212F" stroke-width="3"/><text x="${x}" y="${y+9}" text-anchor="middle" font-size="26" font-family="Do Hyeon, sans-serif" fill="#18212F">${n}</text>`; }
+    s+=`<text x="${P.라[0]+46}" y="${P.라[1]+8}" font-size="15" font-weight="600" fill="#9A6B00">금 상자</text><text x="${P.가[0]}" y="${P.가[1]+56}" text-anchor="middle" font-size="13" fill="#566173">출발</text>`;
+    return svg(600,310,s,"방 규칙. 가: 빨강이면 나, 파랑이면 가에 머묾. 나: 빨강이면 다, 파랑이면 가. 다: 빨강이면 다에 머묾, 파랑이면 라. 라: 빨강이면 나, 파랑이면 가. 라 방이 금 상자.");
+  },
+  ask:"다음 구슬 줄 가운데 금 상자에 담기는 것은 어느 것일까요? (왼쪽 구슬부터 꺼내요)",
+  type:"choice",
+  options:["BRRBR","RBRRB","RRBB","BRBRB"].map(w=>({ ok:w==="RBRRB", aria:[...w].map(c=>c==="R"?"빨강":"파랑").join(" "),
+    html:`<svg width="${w.length*26}" height="28" aria-hidden="true">${[...w].map((c,i)=>`<circle cx="${13+i*26}" cy="14" r="11" fill="${c==="R"?"#E1393B":"#1C86D1"}" stroke="#18212F" stroke-width="1.5"/>${c==="B"?`<circle cx="${13+i*26}" cy="14" r="4" fill="#fff"/>`:""}`).join("")}</svg><span style="font-weight:400;font-size:.85rem">${[...w].map(c=>c==="R"?"빨":"파").join(" ")}</span>` })),
+  explain:`<p>하나씩 따라가 보면</p>
+  <p>빨 파 빨 빨 파: 가 → 나 → 가 → 나 → 다 → <b>라</b> ✓<br>파 빨 빨 파 빨: 가 → 가 → 나 → 다 → 라 → 나 ✗<br>빨 빨 파 파: 가 → 나 → 다 → 라 → 가 ✗<br>파 빨 파 빨 파: 가 → 가 → 나 → 가 → 나 → 가 ✗</p>
+  <p>그림을 잘 보면 ‘다’ 방은 빨강을 연달아 두 번 꺼낸 뒤에만 갈 수 있고, ‘라’ 방은 ‘다’에서 파랑을 꺼낼 때만 갈 수 있어요. 그래서 이 기계는 <b>마지막 세 구슬이 빨강, 빨강, 파랑인 줄</b>만 금 상자로 보내요.</p>`,
+  tool:"<b>상태 기계</b>: 지금 상태(어느 방)와 방금 들어온 입력(구슬)만 보고 다음 상태를 정하는 장치. 자판기, 신호등, 게임 속 캐릭터도 이렇게 움직여요." },
+
+{ id:"H3", line:"H", stars:3, title:"우리 반 활동 정하기",
+  story:`<p>어느 반 학생 <b>17명</b>이 금요일에 할 활동을 투표로 정해요. 후보는 피구, 영화, 보드게임, 요리 네 가지예요. 투표용지에는 하고 싶은 순서대로 1순위부터 4순위까지 모두 적어요. 같은 순서로 적은 표끼리 묶어 보니 아래 그림과 같았어요.</p>
+  <p>반장은 다음 규칙으로 활동을 정하기로 했어요.</p>
+  <ol class="rules"><li>모든 투표용지에서, <b>아직 지워지지 않은</b> 후보 가운데 순위가 가장 높은 후보에게 한 표씩 센다.</li>
+  <li>어떤 후보가 전체의 절반이 넘는 <b>9표 이상</b>을 받으면 그 후보로 정하고 끝낸다.</li>
+  <li>그런 후보가 없으면, 받은 표가 <b>가장 적은 후보 하나</b>를 지운다. 지운 후보는 모든 투표용지에서 줄을 그은 것으로 본다.</li>
+  <li>다시 1번부터 한다.</li></ol>`,
+  fig: () => {
+    const g=[[6,["피구","보드게임","영화","요리"]],[5,["영화","요리","보드게임","피구"]],[4,["요리","보드게임","영화","피구"]],[2,["보드게임","요리","영화","피구"]]];
+    const col={피구:"#E1393B",영화:"#1C86D1",보드게임:"#23974A",요리:"#E59A00"}; let s="";
+    g.forEach(([n,r],i)=>{ const x=6+i*143;
+      s+=`<rect x="${x+6}" y="10" width="126" height="160" rx="8" fill="#E3E8EF"/><rect x="${x+3}" y="6" width="126" height="160" rx="8" fill="#F0F3F7"/><rect x="${x}" y="2" width="126" height="160" rx="8" fill="#fff" stroke="#18212F" stroke-width="2"/>`;
+      r.forEach((a,j)=>{ s+=`<text x="${x+12}" y="${36+j*32}" font-size="14" fill="#566173">${j+1}순위</text><rect x="${x+56}" y="${20+j*32}" width="62" height="24" rx="5" fill="${col[a]}"/><text x="${x+87}" y="${37+j*32}" text-anchor="middle" font-size="${a.length>2?12:14}" font-weight="600" fill="#fff">${a}</text>`; });
+      s+=`<text x="${x+63}" y="196" text-anchor="middle" font-size="18" font-weight="600" fill="#18212F">× ${n}명</text>`; });
+    return svg(580,206,s,"6명: 피구, 보드게임, 영화, 요리 순. 5명: 영화, 요리, 보드게임, 피구 순. 4명: 요리, 보드게임, 영화, 피구 순. 2명: 보드게임, 요리, 영화, 피구 순.");
+  },
+  ask:"이 규칙대로 하면 어떤 활동으로 정해질까요?",
+  type:"choice",
+  options:[{html:"피구"},{html:"영화"},{html:"보드게임"},{html:"요리",ok:true}],
+  explain:`<p><b>첫 번째 세기</b>: 피구 6, 영화 5, 요리 4, 보드게임 2. 9표 이상이 없으니 가장 적은 보드게임을 지워요.</p>
+  <p><b>두 번째 세기</b>: 보드게임을 1순위로 적은 2명의 표는 다음 순위인 요리로 가요. 피구 6, 영화 5, 요리 6. 이번에는 영화를 지워요.</p>
+  <p><b>세 번째 세기</b>: 영화를 적은 5명의 표는 다음 순위인 요리로 가요. 피구 6, <b>요리 11</b>. 9표가 넘었으니 <b>요리</b>로 정해져요.</p>
+  <p>1순위만 세면 피구가 가장 많지만, 규칙이 달라지면 결과도 달라져요. 지운 후보를 빠뜨리지 않고 다음 순위로 옮기는 것이 이 문제의 함정이에요.</p>`,
+  tool:"<b>알고리즘</b>: 정해진 절차를 한 단계도 건너뛰지 않고 정확히 따르는 것. 같은 투표용지라도 세는 절차가 다르면 결과가 달라질 수 있어요." },
+
 ];
 
 /* ================= 그래프 도우미 ================= */
@@ -824,13 +901,13 @@ function renderHome(){
     const ps=byLine(k), done=ps.filter(p=>save.solved[p.id]).length;
     const sec=h("section",{class:"line",style:`--lc:${L.color}`,"aria-labelledby":"lh-"+k},
       h("div",{class:"line-head"},h("span",{class:"badge",style:`background:${L.color}`,"aria-hidden":"true"},L.short),
-        h("div",{},h("h2",{id:"lh-"+k},L.name),h("div",{class:"d"},L.desc)),h("span",{class:"n"},`${done} / 5`)),
-      h("div",{class:"track"},...ps.map(p=>h("button",{class:"st"+(save.solved[p.id]?" done":""),type:"button","aria-label":`${L.name} ${p.title}, 난이도 별 ${p.stars}개${save.solved[p.id]?", 풀었음":""}`,onclick:()=>{ location.hash="#/"+p.id; }},
+        h("div",{},h("h2",{id:"lh-"+k},L.name),h("div",{class:"d"},L.desc)),h("span",{class:"n"},`${done} / ${ps.length}`)),
+      h("div",{class:"track",style:`--n:${ps.length}`},...ps.map(p=>h("button",{class:"st"+(save.solved[p.id]?" done":""),type:"button","aria-label":`${L.name} ${p.title}, 난이도 별 ${p.stars}개${save.solved[p.id]?", 풀었음":""}`,onclick:()=>{ location.hash="#/"+p.id; }},
         h("span",{class:"dot",html:CHECK}),h("span",{class:"nm"},p.title),h("span",{class:"lv","aria-hidden":"true"},stars(p.stars))))));
     host.append(sec);
   }
   const n=Object.keys(save.solved).filter(id=>PROBLEMS.some(p=>p.id===id)).length;
-  $("#doneN").textContent=n; $("#totalN").textContent=`/ ${PROBLEMS.length}역 도착`; $("#doneBar").style.width=(n/PROBLEMS.length*100)+"%";
+  $("#doneN").textContent=n; $("#totalWord").textContent=PROBLEMS.length; $("#totalN").textContent=`/ ${PROBLEMS.length}역 도착`; $("#doneBar").style.width=(n/PROBLEMS.length*100)+"%";
 }
 
 /* ================= 화면: 역(문제) ================= */
@@ -862,7 +939,7 @@ function renderStation(p){
     if(r.need){ fb.replaceChildren(h("div",{class:"feedback no"},h("p",{},r.need))); return; }
     if(r.ok){
       save.solved[p.id]=true; persist();
-      fb.replaceChildren(h("div",{class:"feedback ok"},h("h3",{},"정답이에요!"),r.msg?h("p",{},r.msg):null,h("div",{html:p.explain}),h("div",{class:"tool",html:"이 문제의 생각 도구 · "+TOOLS[p.line]}),
+      fb.replaceChildren(h("div",{class:"feedback ok"},h("h3",{},"정답이에요!"),r.msg?h("p",{},r.msg):null,h("div",{html:p.explain}),h("div",{class:"tool",html:"이 문제의 생각 도구 · "+(p.tool||TOOLS[p.line])}),
         h("div",{class:"row"},next?h("button",{class:"btn main",type:"button",onclick:go(next)},`다음 역: ${next.title}`):h("button",{class:"btn main",type:"button",onclick:()=>{location.hash="";}},"종점! 노선도로 돌아가기"))));
     } else {
       fb.replaceChildren(h("div",{class:"feedback no"},h("h3",{},"정답이 아니에요"),r.msg?h("p",{},r.msg):null,h("p",{},"다시 생각해 보세요.")));
