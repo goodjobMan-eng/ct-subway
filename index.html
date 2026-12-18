@@ -219,6 +219,22 @@ table.data th{font-weight:600;color:var(--ink-soft);font-size:.85rem}
 }
 .sign .sides{display:contents}
 @media (max-width:520px){.sign .sides{display:flex}}
+.keylink{color:var(--ink);font-weight:600}
+.ak-head h1{font-size:clamp(2rem,7vw,2.8rem)}
+.ak-head p{color:var(--ink-soft);margin:8px 0 0}
+.ak-tools{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.ak-line{margin-top:30px}
+.ak-line>h2{display:flex;align-items:center;gap:10px;font-size:1.6rem;padding-bottom:8px;border-bottom:6px solid var(--lc)}
+.ak-line>h2 .badge{width:34px;height:34px;font-size:1.1rem}
+.ak{background:var(--panel);border-radius:12px;padding:16px 18px;margin-top:12px;break-inside:avoid}
+.ak h3{font-size:1.3rem;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.ak h3 .stars{font-family:"IBM Plex Sans KR",sans-serif;font-size:.85rem;color:var(--lc);letter-spacing:.1em}
+.ak .q{color:var(--ink-soft);margin:6px 0 0;font-size:.95rem}
+.ak .ans{margin:10px 0;padding:8px 12px;border-radius:8px;background:color-mix(in srgb,var(--lc) 10%,#fff);font-weight:600}
+.ak .ans b{color:var(--lc);margin-right:8px}
+.ak .ex p{margin:0 0 8px}
+.ak .tl{font-size:.92rem;color:var(--ink-soft);border-top:1px dashed var(--rule);padding-top:8px;margin-top:8px}
+@media print{body{background:#fff;font-size:12pt}.back,.ak-tools,#home{display:none!important}.ak{padding:8px 0;border-bottom:1px solid #ccc;border-radius:0}.ak-line{break-before:auto}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -233,6 +249,7 @@ table.data th{font-weight:600;color:var(--ink-soft);font-size:.85rem}
     <div id="lines"></div>
     <section class="guide">
       <p>초등 5~6학년 눈높이로 만든 문제예요. 비버 챌린지처럼 틀려도 도움말은 나오지 않아요. 맞히면 해설과 함께 이 문제에 쓰인 ‘생각 도구’를 알려 줘요.</p>
+      <p><a href="#/answers" class="keylink">선생님용 정답·해설 모아 보기</a> (문제를 다 푼 뒤에 보세요)</p>
       <p>푼 기록은 이 기기의 브라우저에만 남고, 이름 같은 개인 정보는 받지 않아요. <button type="button" id="resetAll">기록 지우기</button></p>
       <p>만든 사람 굳잡맨(goodjobMan). 비영리·교육 목적이라면 출처를 밝히고 자유롭게 고쳐 쓸 수 있어요(CC BY-NC 4.0).</p>
     </section>
@@ -950,9 +967,43 @@ function renderStation(p){
   art.append(paper);
 }
 
+/* ================= 정답·해설 모음 ================= */
+const KEYS = {
+  B1:"배를 7번 움직이기 (닭을 한 번 다시 데려오는 수가 핵심)", B2:"배 9번: 토끼 둘이 배를 되돌려 주며 곰을 한 마리씩 옮기기", B3:"5번 (곰+다미 100kg를 한 번에)", B4:"11번 만에 다툼 없이 건너기", B5:"17분 (토리+곰을 함께 보내기)",
+  P3:"윗줄 빨강·노랑, 아랫줄 초록·빨강", H1:"다미 (3 → 2 → 1 → 5 → 4)", A1:"명령 13개: ↑ →→ ↑↑ → ↑ →→ ↓↓↓↓", A4:"집 → 공원 → 도서관 → 시장 → 학교 (15분)", D1:"16, 2, 1 카드만 앞면 (이진수 10011)", D2:"하트 모양", D5:"라–마, 나–마, 가–나, 다–바, 나–다 (합 18m)",
+};
+const strip = html => { const d=document.createElement("div"); d.innerHTML=html; return d.textContent.trim().replace(/\s+/g," "); };
+function answerText(p){
+  if(KEYS[p.id]) return KEYS[p.id];
+  if(p.type==="number") return `${p.answer}${p.unit||""}`;
+  if(p.type==="choice"){ const o=p.options.find(o=>o.ok); return o.aria||strip(o.html); }
+  if(p.type==="order") return p.items.join(" → ");
+  if(p.type==="chips") return p.table.rows.filter(p.rule).map(r=>r[0]).join(", ");
+  return "";
+}
+function renderAnswers(){
+  const art=$("#station"); art.replaceChildren(); art.style.removeProperty("--lc");
+  art.append(h("header",{class:"ak-head"},h("h1",{tabindex:"-1",id:"stTitle"},"정답과 해설"),
+    h("p",{},`생각 지하철 ${PROBLEMS.length}문제의 정답과 해설을 노선별로 모았어요. 학생들이 다 푼 뒤 함께 이야기 나눌 때 쓰세요.`),
+    h("div",{class:"ak-tools"},h("button",{class:"btn ghost",type:"button",onclick:()=>print()},"인쇄하기"))));
+  for(const [k,L] of Object.entries(LINES)){
+    const sec=h("section",{class:"ak-line",style:`--lc:${L.color}`},h("h2",{},h("span",{class:"badge",style:`background:${L.color}`,"aria-hidden":"true"},L.short),L.name));
+    byLine(k).forEach((p,i)=>{
+      sec.append(h("article",{class:"ak"},
+        h("h3",{},`${i+1}. ${p.title}`,h("span",{class:"stars","aria-label":`난이도 별 ${p.stars}개`},stars(p.stars))),
+        h("p",{class:"q"},p.ask),
+        h("div",{class:"ans"},h("b",{},"정답"),answerText(p)),
+        h("div",{class:"ex",html:p.explain}),
+        h("div",{class:"tl",html:"생각 도구 · "+(p.tool||TOOLS[p.line])})));
+    });
+    art.append(sec);
+  }
+}
+
 /* ================= 길 찾기 ================= */
 function route(){
   const id=location.hash.replace(/^#\/?/,""); const p=PROBLEMS.find(x=>x.id===id);
+  if(id==="answers"){ $("#home").hidden=true; $("#view").hidden=false; renderAnswers(); window.scrollTo(0,0); $("#stTitle")?.focus({preventScroll:true}); document.title="정답과 해설 · 생각 지하철"; return; }
   if(p){ $("#home").hidden=true; $("#view").hidden=false; renderStation(p); window.scrollTo(0,0); $("#stTitle")?.focus({preventScroll:true}); document.title=`${p.title} · 생각 지하철`; }
   else { $("#view").hidden=true; $("#home").hidden=false; renderHome(); document.title="생각 지하철"; }
 }
