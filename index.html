@@ -219,7 +219,25 @@ table.data th{font-weight:600;color:var(--ink-soft);font-size:.85rem}
 }
 .sign .sides{display:contents}
 @media (max-width:520px){.sign .sides{display:flex}}
-.keylink{color:var(--ink);font-weight:600}
+#logo{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
+#logo.pressing svg{transform:scale(.92);transition:transform .6s}
+.lock{position:fixed;inset:0;background:rgba(24,33,47,.55);display:grid;place-items:center;z-index:50;padding:16px}
+.lock form{background:#fff;border-radius:16px;padding:20px;width:min(100%,340px)}
+.lock h2{font-size:1.5rem;margin-bottom:6px}
+.lock p{margin:0 0 10px;color:var(--ink-soft);font-size:.92rem}
+.lock input{font:inherit;width:100%;padding:10px 12px;border:2px solid var(--ink);border-radius:10px}
+.lock .err{color:var(--no);font-weight:600;min-height:1.4em;margin-top:6px}
+.lock.shake form{animation:shake .3s}
+@keyframes shake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.tbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:#1F2A44;color:#fff;border-radius:12px;padding:8px 12px;margin-bottom:12px;font-weight:600;font-size:.92rem}
+.tbar .btn{min-height:36px;padding:4px 12px;border-color:#fff;background:transparent;color:#fff}
+.tbar span{margin-right:auto}
+.tans{margin-top:16px;border:2px dashed #1F2A44;border-radius:12px;padding:12px 14px;background:#F4F6FA}
+.tans .ans{font-weight:600;margin-bottom:8px}
+.ak .open{font-size:.9rem;font-weight:600;color:var(--ink)}
+.stamp{display:inline-block;margin-left:8px;padding:2px 10px;border:3px solid var(--ok);border-radius:999px;color:var(--ok);font-size:1rem;transform:rotate(-6deg);animation:stamp .45s ease-out}
+@keyframes stamp{0%{transform:scale(2.2) rotate(-6deg);opacity:0}100%{transform:scale(1) rotate(-6deg);opacity:1}}
+.line-head .done-all{background:var(--lc);color:#fff;border-radius:999px;padding:1px 10px;font-size:.85rem;margin-left:6px}
 .ak-head h1{font-size:clamp(2rem,7vw,2.8rem)}
 .ak-head p{color:var(--ink-soft);margin:8px 0 0}
 .ak-tools{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
@@ -265,14 +283,13 @@ table.data th{font-weight:600;color:var(--ink-soft);font-size:.85rem}
 <div class="wrap">
   <main id="home">
     <header class="hero">
-      <h1><svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#1F2A44"/><path d="M10 40 L26 24 L38 36 L54 20" stroke="#EFA20B" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="26" cy="24" r="6" fill="#fff" stroke="#E1393B" stroke-width="4"/><circle cx="38" cy="36" r="6" fill="#fff" stroke="#1C86D1" stroke-width="4"/></svg>생각 지하철</h1>
+      <h1 id="logo"><svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#1F2A44"/><path d="M10 40 L26 24 L38 36 L54 20" stroke="#EFA20B" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="26" cy="24" r="6" fill="#fff" stroke="#E1393B" stroke-width="4"/><circle cx="38" cy="36" r="6" fill="#fff" stroke="#1C86D1" stroke-width="4"/></svg>생각 지하철</h1>
       <p>그림을 보고 직접 움직여 보며 푸는 컴퓨팅 사고력 퍼즐 <span id="totalWord">28</span>문제. 아무 노선, 아무 역에서나 내려 풀어 보세요. 별이 많을수록 어려워요.</p>
       <div class="ride"><span class="big" id="doneN">0</span><span id="totalN">/ 25역 도착</span><span class="bar" aria-hidden="true"><i id="doneBar"></i></span></div>
     </header>
     <div id="lines"></div>
     <section class="guide">
       <p>초등 5~6학년 눈높이로 만든 문제예요. 비버 챌린지처럼 틀려도 도움말은 나오지 않아요. 맞히면 해설과 함께 이 문제에 쓰인 ‘생각 도구’를 알려 줘요.</p>
-      <p><a href="#/answers" class="keylink">선생님용 정답·해설 모아 보기</a> (문제를 다 푼 뒤에 보세요)</p>
       <p>푼 기록은 이 기기의 브라우저에만 남고, 이름 같은 개인 정보는 받지 않아요. <button type="button" id="resetAll">기록 지우기</button></p>
       <p>만든 사람 굳잡맨(goodjobMan). 비영리·교육 목적이라면 출처를 밝히고 자유롭게 고쳐 쓸 수 있어요(CC BY-NC 4.0).</p>
     </section>
@@ -416,7 +433,7 @@ const PROBLEMS = [
   ask:"프로그램이 끝났을 때 로봇은 어느 칸에 있을까요?",
   type:"choice",
   options:[ {html:"가", ok:true}, {html:"나"}, {html:"다"}, {html:"라"} ],
-  explain:`<p>반복 한 번마다 2칸 가고 오른쪽으로 꺾어요.</p><p>1번째: 위로 2칸, 이제 오른쪽을 봐요. 2번째: 오른쪽으로 2칸, 이제 아래를 봐요. 3번째: 아래로 2칸, 이제 왼쪽을 봐요. 마지막으로 왼쪽으로 1칸 가면 <b>가</b> 칸이에요.</p><p>‘나’는 마지막 한 칸을 빼먹었을 때, ‘다’는 반복을 한 번만 했을 때 나오는 답이에요.</p>` },
+  explain:`<p>반복 한 번마다 2칸 가고 오른쪽으로 꺾어요.</p><p>1번째: 위로 2칸, 이제 오른쪽을 봐요. 2번째: 오른쪽으로 2칸, 이제 아래를 봐요. 3번째: 아래로 2칸, 이제 왼쪽을 봐요. 마지막으로 왼쪽으로 1칸 가면 <b>가</b> 칸이에요.</p><p>‘나’는 마지막 한 칸을 빼먹었을 때, ‘다’는 반복을 한 번만 하고 멈췄을 때 나오는 답이에요.</p>` },
 
 { id:"A3", line:"A", stars:2, title:"키 순서로 줄서기",
   story:`<p>다섯 친구가 <b>왼쪽부터 키가 작은 순서</b>로 서려고 해요. 한 번에 <b>바로 옆 친구와만</b> 자리를 바꿀 수 있어요.</p>
@@ -448,13 +465,13 @@ const PROBLEMS = [
   type:"graphpath", start:"집", goal:"학교",
   nodes:{ 집:[56,170], 빵집:[190,60], 공원:[190,280], 도서관:[320,170], 시장:[450,60], 우체국:[450,280], 학교:[566,170] },
   edges:[["집","빵집",3],["집","공원",6],["빵집","도서관",7],["공원","도서관",2],["빵집","시장",9],["도서관","시장",3],["도서관","우체국",5],["공원","우체국",8],["시장","학교",4],["우체국","학교",3]],
-  explain:`<p>장소마다 집에서 가장 빨리 오는 시간을 가까운 곳부터 적어 나가면 돼요.</p><p>빵집 3분, 공원 6분, 도서관 8분(공원을 거쳐서), 시장 11분, 우체국 13분, 학교 <b>15분</b>.</p><p>그래서 <b>집 → 공원 → 도서관 → 시장 → 학교</b>가 가장 빨라요. 처음에 가까운 빵집(3분)으로 가면 16분 넘게 걸려요. 당장 좋아 보이는 선택이 끝까지 좋은 것은 아니에요.</p>` },
+  explain:`<p>장소마다 집에서 가장 빨리 오는 시간을 가까운 곳부터 적어 나가면 돼요.</p><p>빵집 3분, 공원 6분, 도서관 8분(공원을 거쳐서), 시장 11분, 우체국 13분, 학교 <b>15분</b>.</p><p>그래서 <b>집 → 공원 → 도서관 → 시장 → 학교</b>가 가장 빨라요. 처음에 가까운 빵집(3분)으로 가면 아무리 빨라도 16분이 걸려요. 당장 좋아 보이는 선택이 끝까지 좋은 것은 아니에요.</p>` },
 
 { id:"A5", line:"A", stars:3, title:"반복문 따라가기",
-  story:`<p>상자 <b>s</b>와 <b>n</b>에 수를 넣어 두고, 아래 순서대로 일을 해요. ‘s ← s + n’은 ‘s에 n을 더한 값을 다시 s에 넣는다’는 뜻이에요.</p>
+  story:`<p>다미가 ‘홀수 저금통’ 프로그램을 만들었어요. <b>s</b>는 저금통에 든 돈, <b>n</b>은 이번에 넣을 돈이에요. ‘s ← s + n’은 ‘저금통 돈에 n을 더해서 다시 저금통에 넣는다’는 뜻이에요.</p>
   <div class="code-blk">s ← <span class="v">0</span>, n ← <span class="v">1</span><br>n이 <span class="v">10</span>보다 작은 동안 반복:<div class="in">s ← s + n<br>n ← n + <span class="v">2</span></div>s를 말하기</div>`,
-  ask:"마지막에 말하는 s는 얼마일까요?",
-  type:"number", answer:25, unit:"",
+  ask:"프로그램이 끝났을 때 저금통에는 얼마가 들어 있을까요?",
+  type:"number", answer:25, unit:"원",
   explain:`<p>한 바퀴마다 s와 n을 적어 보면</p><p>n=1 → s=1, n=3 → s=4, n=5 → s=9, n=7 → s=16, n=9 → s=<b>25</b>. 그다음 n이 11이 되어 반복이 끝나요.</p><p>1+3+5+7+9를 더한 셈이에요. 컴퓨터의 반복문은 이렇게 ‘조건을 확인하고, 일하고, 값을 바꾸고’를 되풀이해요.</p>` },
 
 /* ---------- 패턴선 ---------- */
@@ -514,7 +531,7 @@ const PROBLEMS = [
   explain:`<p>거꾸로 거슬러 가면 돼요. 마지막 A(×2)를 되돌리면 34 ÷ 2 = 17, B(+3)를 되돌리면 17 − 3 = 14, 처음 A를 되돌리면 14 ÷ 2 = <b>7</b>.</p><p>확인: 7 → 14 → 17 → 34. 결과에서 거꾸로 짚어 가는 것도 컴퓨터 과학자가 자주 쓰는 생각법이에요.</p>` },
 
 { id:"P5", line:"P", stars:3, title:"깜빡이는 전구",
-  story:`<p>세 전구가 저마다 규칙적으로 깜빡여요. <b>빨간 전구</b>는 4초마다, <b>파란 전구</b>는 6초마다, <b>노란 전구</b>는 10초마다 한 번씩 켜져요.</p><p>0초에 세 전구가 <b>동시에</b> 켜졌어요.</p>`,
+  story:`<p>교실 크리스마스트리에 전구 세 개를 달았어요. 전구들은 저마다 규칙적으로 깜빡여요. <b>빨간 전구</b>는 4초마다, <b>파란 전구</b>는 6초마다, <b>노란 전구</b>는 10초마다 한 번씩 켜져요.</p><p>0초에 세 전구가 <b>동시에</b> 켜졌어요.</p>`,
   fig: () => {
     let s=""; const rows=[["#E1393B",4],["#1C86D1",6],["#F2B705",10]], X=t=>30+t*17;
     for(let t=0;t<=30;t+=2) s+=`<text x="${X(t)}" y="112" text-anchor="middle" font-size="11" fill="#566173">${t}</text>`;
@@ -534,8 +551,8 @@ const PROBLEMS = [
   explain:`<p>16을 앞면으로 하면 3이 남고, 3은 2 + 1이에요. 그래서 <b>16, 2, 1</b> 카드만 앞면이에요.</p><p>앞면을 1, 뒷면을 0으로 적으면 <b>10011</b>. 컴퓨터는 이렇게 0과 1만으로 모든 수를 나타내요. 이것을 ‘이진수’라고 해요.</p>` },
 
 { id:"D2", line:"D", stars:2, title:"숫자로 된 그림",
-  story:`<p>컴퓨터는 그림을 숫자로 저장하기도 해요. 줄마다 <b>흰 칸 수, 검은 칸 수, 흰 칸 수…</b>를 번갈아 적어요. 첫 수는 언제나 흰 칸이라서, 검은 칸으로 시작하는 줄은 0으로 시작해요.</p>`,
-  ask:"왼쪽 숫자대로 칸을 눌러 칠해 그림을 되살려 보세요.",
+  story:`<p>도치가 친구에게 그림 선물을 보내고 싶은데, 고장 난 휴대폰으로는 숫자만 보낼 수 있대요! 그래서 그림을 숫자로 바꿔 보냈어요. 컴퓨터도 그림을 이렇게 숫자로 저장하기도 해요. 줄마다 <b>흰 칸 수, 검은 칸 수, 흰 칸 수…</b>를 번갈아 적어요. 첫 수는 언제나 흰 칸이라서, 검은 칸으로 시작하는 줄은 0으로 시작해요.</p>`,
+  ask:"왼쪽 숫자대로 칸을 눌러 칠해서 도치가 보낸 그림을 되살려 보세요.",
   type:"paint",
   rows:["1,2,1,2,1","0,7","0,7","1,5,1","2,3,2","3,1,3"],
   explain:`<p>숫자대로 칠하면 <b>하트</b>가 나와요.</p><p>칸 42개를 하나하나 적는 대신 ‘같은 색이 몇 칸 이어지는지’만 적으니 훨씬 짧아져요. 실제로 팩스나 일부 그림 파일이 이런 방법(런 길이 부호화)으로 크기를 줄여요.</p>` },
@@ -573,7 +590,7 @@ const PROBLEMS = [
   explain:`<p>물 받기 → 불 켜기 → 면과 스프 넣기 → 4분 끓이기 → 불 끄기 → 그릇에 담기.</p><p>큰 일을 작은 단계로 <b>나누면</b> 빠진 단계가 없는지 확인하기 쉽고, 다른 사람도 그대로 따라 할 수 있어요.</p>` },
 
 { id:"L2", line:"L", stars:2, title:"누가 꽃병을 깼을까",
-  story:`<p>교실 꽃병이 깨졌어요. 깬 친구는 <b>한 명</b>이에요. 세 친구가 이렇게 말했어요.</p>
+  story:`<p>교실 꽃병이 깨졌어요. 깬 친구는 셋 중 <b>한 명</b>이에요. 세 친구가 아래 그림처럼 말했어요.</p>
   <p>그런데 세 명 가운데 <b>딱 한 명만</b> 참말을 했어요.</p>`,
   fig: () => {
     const who=[["🦦","다미",["토리가","깼어."]],["🦔","도치",["나는","안 깼어."]],["🐰","토리",["다미는 거짓말을","하고 있어."]]]; let s="";
@@ -711,7 +728,7 @@ const PROBLEMS = [
     const box=(x,y,w,t,c)=>`<rect x="${x}" y="${y}" width="${w}" height="44" rx="10" fill="${c}"/><text x="${x+w/2}" y="${y+28}" text-anchor="middle" font-size="16" font-weight="600" fill="#fff">${t}</text>`;
     const sw=(y,n)=>`<rect x="8" y="${y-18}" width="46" height="36" rx="8" fill="#fff" stroke="#18212F" stroke-width="2"/><text x="31" y="${y+7}" text-anchor="middle" font-size="18" font-weight="600" fill="#18212F">${n}</text>`;
     const w=d=>`<path d="${d}" stroke="#18212F" stroke-width="2.5" fill="none"/>`;
-    let s=w("M54 60 H120 V58 H200")+w("M120 60 V200 H330")+w("M54 120 H160 V82 H200")+w("M54 240 H150")+w("M240 240 H290 V222 H330")+w("M300 70 H360 V110 H400")+w("M430 211 H380 V150 H400")+w("M500 130 H530");
+    let s=w("M54 60 H120 V58 H200")+w("M120 60 V200 H330")+w("M54 120 H160 V82 H200")+w("M54 240 H150")+w("M240 240 H290 V222 H330")+w("M300 70 H360 V124 H400")+w("M430 211 H450 V152")+w("M500 130 H530");
     s+=sw(60,"A")+sw(120,"B")+sw(240,"C");
     s+=`<circle cx="120" cy="60" r="4" fill="#18212F"/>`;
     s+=box(200,48,100,"둘 다","#0E7C86")+box(150,218,90,"거꾸로","#566173")+box(330,189,100,"둘 다","#0E7C86")+box(400,108,100,"하나라도","#1C86D1");
@@ -1143,7 +1160,7 @@ function renderHome(){
     const ps=byLine(k), done=ps.filter(p=>save.solved[p.id]).length;
     const sec=h("section",{class:"line",style:`--lc:${L.color}`,"aria-labelledby":"lh-"+k},
       h("div",{class:"line-head"},h("span",{class:"badge",style:`background:${L.color}`,"aria-hidden":"true"},L.short),
-        h("div",{},h("h2",{id:"lh-"+k},L.name),h("div",{class:"d"},L.desc)),h("span",{class:"n"},`${done} / ${ps.length}`)),
+        h("div",{},h("h2",{id:"lh-"+k},L.name),h("div",{class:"d"},L.desc)),h("span",{class:"n"},`${done} / ${ps.length}`,done===ps.length?h("span",{class:"done-all"},"완주!"):null)),
       h("div",{class:"track",style:`--n:${ps.length}`},...ps.map(p=>h("button",{class:"st"+(save.solved[p.id]?" done":""),type:"button","aria-label":`${L.name} ${p.title}, 난이도 별 ${p.stars}개${save.solved[p.id]?", 풀었음":""}`,onclick:()=>{ location.hash="#/"+p.id; }},
         h("span",{class:"dot",html:CHECK}),h("span",{class:"nm"},p.title),h("span",{class:"lv","aria-hidden":"true"},stars(p.stars))))));
     host.append(sec);
@@ -1181,7 +1198,7 @@ function renderStation(p){
     if(r.need){ fb.replaceChildren(h("div",{class:"feedback no"},h("p",{},r.need))); return; }
     if(r.ok){
       save.solved[p.id]=true; persist();
-      fb.replaceChildren(h("div",{class:"feedback ok"},h("h3",{},"정답이에요!"),r.msg?h("p",{},r.msg):null,h("div",{html:p.explain}),h("div",{class:"tool",html:"이 문제의 생각 도구 · "+(p.tool||TOOLS[p.line])}),
+      fb.replaceChildren(h("div",{class:"feedback ok"},h("h3",{},"정답이에요!",h("span",{class:"stamp"},`${p.title} 도착`)),r.msg?h("p",{},r.msg):null,h("div",{html:p.explain}),h("div",{class:"tool",html:"이 문제의 생각 도구 · "+(p.tool||TOOLS[p.line])}),
         h("div",{class:"row"},next?h("button",{class:"btn main",type:"button",onclick:go(next)},`다음 역: ${next.title}`):h("button",{class:"btn main",type:"button",onclick:()=>{location.hash="";}},"종점! 노선도로 돌아가기"))));
     } else {
       fb.replaceChildren(h("div",{class:"feedback no"},h("h3",{},"정답이 아니에요"),r.msg?h("p",{},r.msg):null,h("p",{},"다시 생각해 보세요.")));
@@ -1189,7 +1206,43 @@ function renderStation(p){
     fb.scrollIntoView({behavior:reduced?"auto":"smooth",block:"nearest"});
   };
   paper.append(h("div",{class:"row checkrow"},btn),fb);
+  if(isTeacher()){
+    const box=h("div",{class:"tans",hidden:true},h("div",{class:"ans"},"정답: "+answerText(p)),h("div",{html:p.explain}));
+    paper.append(h("div",{class:"row"},h("button",{class:"btn ghost",type:"button",onclick:e=>{ box.hidden=!box.hidden; e.target.textContent=box.hidden?"교사용: 정답·풀이 보기":"교사용: 정답·풀이 숨기기"; }},"교사용: 정답·풀이 보기")),box);
+    art.prepend(teacherBar());
+  }
   art.append(paper);
+}
+
+/* ================= 교사 모드 (로고 길게 누르기) ================= */
+const T_KEY="ct-subway-teacher";
+const isTeacher=()=>{ try{ return sessionStorage.getItem(T_KEY)==="1"; }catch(e){ return window.__teacher===true; } };
+const setTeacher=v=>{ window.__teacher=v; try{ v?sessionStorage.setItem(T_KEY,"1"):sessionStorage.removeItem(T_KEY); }catch(e){} };
+const codeHash=t=>{ let x=0; for(const c of t) x=(x*31+c.charCodeAt(0))>>>0; return x; };
+function openLock(){
+  if($(".lock")) return;
+  const inp=h("input",{type:"password",autocomplete:"off","aria-label":"교사용 암호",placeholder:"암호"}), err=h("div",{class:"err","aria-live":"polite"});
+  const wrap=h("div",{class:"lock",role:"dialog","aria-modal":"true","aria-label":"교사용 화면 열기"});
+  const close=()=>wrap.remove();
+  const form=h("form",{},h("h2",{},"교사용 화면"),h("p",{},"암호를 넣으면 정답과 풀이를 볼 수 있어요."),inp,err,
+    h("div",{class:"row"},h("button",{class:"btn main",type:"submit"},"열기"),h("button",{class:"btn ghost",type:"button",onclick:close},"닫기")));
+  form.onsubmit=e=>{ e.preventDefault();
+    if(codeHash(inp.value.trim().toLowerCase())===49697658){ setTeacher(true); close(); location.hash="#/answers"; if(location.hash==="#/answers") route(); }
+    else { err.textContent="암호가 맞지 않아요."; inp.value=""; wrap.classList.remove("shake"); void wrap.offsetWidth; wrap.classList.add("shake"); inp.focus(); } };
+  wrap.addEventListener("click",e=>{ if(e.target===wrap) close(); });
+  wrap.addEventListener("keydown",e=>{ if(e.key==="Escape") close(); });
+  wrap.append(form); document.body.append(wrap); inp.focus();
+}
+(()=>{ const logo=$("#logo"); let t=null;
+  const start=e=>{ if(e.button>0) return; logo.classList.add("pressing"); t=setTimeout(()=>{ t=null; logo.classList.remove("pressing"); openLock(); },800); };
+  const stop=()=>{ if(t){ clearTimeout(t); t=null; } logo.classList.remove("pressing"); };
+  logo.addEventListener("pointerdown",start); ["pointerup","pointerleave","pointercancel"].forEach(ev=>logo.addEventListener(ev,stop));
+  logo.addEventListener("contextmenu",e=>e.preventDefault());
+})();
+function teacherBar(){
+  return h("div",{class:"tbar"},h("span",{},"교사 모드"),
+    h("button",{class:"btn",type:"button",onclick:()=>{ location.hash="#/answers"; }},"정답 모음"),
+    h("button",{class:"btn",type:"button",onclick:()=>{ setTeacher(false); location.hash=""; route(); }},"교사 모드 끄기"));
 }
 
 /* ================= 정답·해설 모음 ================= */
@@ -1208,6 +1261,7 @@ function answerText(p){
 }
 function renderAnswers(){
   const art=$("#station"); art.replaceChildren(); art.style.removeProperty("--lc");
+  art.append(teacherBar());
   art.append(h("header",{class:"ak-head"},h("h1",{tabindex:"-1",id:"stTitle"},"정답과 해설"),
     h("p",{},`생각 지하철 ${PROBLEMS.length}문제의 정답과 해설을 노선별로 모았어요. 학생들이 다 푼 뒤 함께 이야기 나눌 때 쓰세요.`),
     h("div",{class:"ak-tools"},h("button",{class:"btn ghost",type:"button",onclick:()=>print()},"인쇄하기"))));
@@ -1219,7 +1273,8 @@ function renderAnswers(){
         h("p",{class:"q"},p.ask),
         h("div",{class:"ans"},h("b",{},"정답"),answerText(p)),
         h("div",{class:"ex",html:p.explain}),
-        h("div",{class:"tl",html:"생각 도구 · "+(p.tool||TOOLS[p.line])})));
+        h("div",{class:"tl",html:"생각 도구 · "+(p.tool||TOOLS[p.line])}),
+        h("a",{class:"open",href:"#/"+p.id},"이 문제 화면 열기")));
     });
     art.append(sec);
   }
@@ -1228,6 +1283,7 @@ function renderAnswers(){
 /* ================= 길 찾기 ================= */
 function route(){
   const id=location.hash.replace(/^#\/?/,""); const p=PROBLEMS.find(x=>x.id===id);
+  if(id==="answers"&&!isTeacher()){ location.replace("#"); return; }
   if(id==="answers"){ $("#home").hidden=true; $("#view").hidden=false; renderAnswers(); window.scrollTo(0,0); $("#stTitle")?.focus({preventScroll:true}); document.title="정답과 해설 · 생각 지하철"; return; }
   if(p){ $("#home").hidden=true; $("#view").hidden=false; renderStation(p); window.scrollTo(0,0); $("#stTitle")?.focus({preventScroll:true}); document.title=`${p.title} · 생각 지하철`; }
   else { $("#view").hidden=true; $("#home").hidden=false; renderHome(); document.title="생각 지하철"; }
