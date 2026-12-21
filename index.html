@@ -41,7 +41,7 @@ button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:tra
 
 .line{margin-top:30px}
 .line-head{display:flex;align-items:center;gap:12px}
-.badge{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:#fff;font-family:"Do Hyeon",sans-serif;font-size:1.3rem;flex:none}
+.badge{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:#fff;font-family:"Do Hyeon",sans-serif;font-size:1.3rem;flex:none;line-height:1}
 .line-head h2{font-size:1.6rem}
 .line-head .d{color:var(--ink-soft);font-size:.95rem;line-height:1.4}
 .line-head .n{margin-left:auto;font-weight:600;color:var(--ink-soft);font-size:.95rem;white-space:nowrap}
@@ -333,20 +333,20 @@ const CHECK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 
 
 /* ================= 노선 ================= */
 const LINES = {
-  B:{ name:"나룻배선",   short:"배", color:"#7B4FC4", desc:"규칙을 지키며 모두 강을 건너요" },
-  A:{ name:"알고리즘선", short:"알", color:"#E1393B", desc:"일하는 차례를 빈틈없이 정해요" },
-  P:{ name:"패턴선",     short:"패", color:"#1C86D1", desc:"되풀이되는 규칙을 찾아요" },
-  D:{ name:"추상화선",   short:"추", color:"#E59A00", desc:"꼭 필요한 것만 남겨 나타내요" },
-  L:{ name:"분해·논리선", short:"논", color:"#23974A", desc:"큰 문제를 쪼개고 차근차근 따져요" },
-  M:{ name:"모험선",     short:"모", color:"#D6336C", desc:"이야기 속 수수께끼를 직접 움직여 풀어요" },
-  H:{ name:"도전선", short:"도", color:"#0E7C86", desc:"긴 이야기를 꼼꼼히 읽고 푸는 어려운 문제" },
+  B:{ name:"나룻배선",   short:"⛵", color:"#7B4FC4", desc:"규칙을 지키며 모두 강을 건너요" },
+  A:{ name:"레시피선",   short:"🍳", color:"#E1393B", desc:"요리법처럼, 하는 차례를 빈틈없이 정해요" },
+  P:{ name:"무늬선",     short:"🧩", color:"#1C86D1", desc:"되풀이되는 무늬 속 숨은 규칙을 찾아요" },
+  D:{ name:"보물지도선", short:"🗺️", color:"#E59A00", desc:"지도처럼, 꼭 필요한 것만 남겨 간단히 나타내요" },
+  L:{ name:"탐정선",     short:"🔍", color:"#23974A", desc:"사건을 쪼개고 단서를 따져 진실을 찾아요" },
+  M:{ name:"모험선",     short:"🎒", color:"#D6336C", desc:"이야기 속 수수께끼를 직접 움직여 풀어요" },
+  H:{ name:"끝판왕선",   short:"👑", color:"#0E7C86", desc:"긴 이야기를 꼼꼼히 읽고 푸는 가장 어려운 문제" },
 };
 const TOOLS = {
-  B:"<b>상태와 규칙 따지기</b>: 지금 누가 어디에 있는지(상태)를 정확히 보고, 규칙을 어기지 않는 다음 수를 하나씩 따져 목표까지 가는 차례를 찾는 것",
-  A:"<b>알고리즘</b>: 문제를 해결하는 차례를 누가 따라 해도 똑같이 되도록 정확하게 적는 것",
-  P:"<b>패턴 인식</b>: 되풀이되는 규칙을 찾아 아직 보지 못한 것까지 내다보는 것",
-  D:"<b>추상화</b>: 꼭 필요한 정보만 남기고 나머지는 덜어 내어 간단하게 나타내는 것",
-  L:"<b>분해와 논리</b>: 큰 문제를 작은 조각으로 나누고, 조건을 하나씩 따져 답을 좁혀 가는 것",
+  B:"<b>뱃사공 생각</b>(‘상태 탐색’이라고 불러요): 지금 누가 어디에 있는지(상태)를 정확히 보고, 규칙을 어기지 않는 다음 수를 하나씩 따져 목표까지 가는 차례를 찾는 것",
+  A:"<b>레시피 생각</b>(어른들은 ‘알고리즘’이라고 불러요): 문제를 해결하는 차례를 누가 따라 해도 똑같이 되도록 정확하게 적는 것",
+  P:"<b>무늬 찾기 생각</b>(‘패턴 인식’이라고 불러요): 되풀이되는 규칙을 찾아 아직 보지 못한 것까지 내다보는 것",
+  D:"<b>보물지도 생각</b>(‘추상화’라고 불러요): 꼭 필요한 정보만 남기고 나머지는 덜어 내어 간단하게 나타내는 것",
+  L:"<b>탐정 생각</b>(‘분해와 논리’라고 불러요): 큰 문제를 작은 조각으로 나누고, 조건을 하나씩 따져 답을 좁혀 가는 것",
 };
 
 /* ================= 그림 도우미 ================= */
