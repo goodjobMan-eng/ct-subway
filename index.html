@@ -16,7 +16,7 @@
 :root{
   --bg:#EEF1F5; --panel:#FFFFFF; --ink:#18212F; --ink-soft:#566173; --rule:#D3D9E2;
   --sign:#1F2A44; --sign-soft:#9DA9C2;
-  --H:#0E7C86; --B:#7B4FC4; --A:#E1393B; --P:#1C86D1; --D:#E59A00; --L:#23974A;
+  --M:#D6336C; --H:#0E7C86; --B:#7B4FC4; --A:#E1393B; --P:#1C86D1; --D:#E59A00; --L:#23974A;
   --ok:#1E7F45; --ok-bg:#E3F4EA; --no:#B3361F; --no-bg:#FBEAE5;
   --focus:#1C86D1;
 }
@@ -235,6 +235,29 @@ table.data th{font-weight:600;color:var(--ink-soft);font-size:.85rem}
 .ak .ex p{margin:0 0 8px}
 .ak .tl{font-size:.92rem;color:var(--ink-soft);border-top:1px dashed var(--rule);padding-top:8px;margin-top:8px}
 @media print{body{background:#fff;font-size:12pt}.back,.ak-tools,#home{display:none!important}.ak{padding:8px 0;border-bottom:1px solid #ccc;border-radius:0}.ak-line{break-before:auto}}
+/* pick grid */
+.pgrid{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;max-width:330px;margin:10px auto 0}
+.pc{aspect-ratio:1;border-radius:6px;border:2px solid var(--ink);background:#fff;padding:0}
+.pc.b{background:var(--ink)}
+.pc.extra{border-style:dashed}
+.pc[aria-pressed="true"]{outline:4px solid var(--lc);outline-offset:2px}
+.pgrid .gap-r{margin-right:6px}.pgrid .gap-b{margin-bottom:6px}
+/* hanoi */
+.pegs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px}
+.peg{position:relative;height:190px;border:2px solid var(--rule);border-radius:12px;background:#FFF8F0;padding:0;display:flex;flex-direction:column-reverse;align-items:center;justify-content:flex-start;padding-bottom:22px}
+.peg::before{content:"";position:absolute;bottom:22px;top:22px;left:50%;width:8px;margin-left:-4px;background:#B08968;border-radius:4px}
+.peg::after{content:"";position:absolute;bottom:12px;left:8%;right:8%;height:10px;background:#7F5539;border-radius:5px}
+.peg.sel{border-color:var(--lc);box-shadow:inset 0 0 0 2px var(--lc)}
+.peg .lab{position:absolute;top:2px;font-size:.75rem;font-weight:600;color:var(--ink-soft)}
+.dn{position:relative;z-index:1;height:26px;border-radius:13px;margin-top:3px;border:2px solid rgba(0,0,0,.25);background-image:radial-gradient(circle at 30% 40%,#fff 1.5px,transparent 2px),radial-gradient(circle at 70% 60%,#fff 1.5px,transparent 2px)}
+.peg.sel .dn:last-child{transform:translateY(-10px)}
+/* color map */
+.cmap{width:100%;max-width:560px;display:block;margin:8px auto 0}
+.cmap .bo{cursor:pointer}
+.cmap .bo:focus{outline:none}
+.cmap .bo:focus-visible rect{stroke:var(--focus);stroke-width:5}
+.swatch{display:flex;gap:12px;justify-content:center;margin-top:8px;font-size:.9rem;font-weight:600}
+.swatch i{display:inline-block;width:16px;height:16px;border-radius:4px;vertical-align:-3px;margin-right:4px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -298,6 +321,7 @@ const LINES = {
   P:{ name:"패턴선",     short:"패", color:"#1C86D1", desc:"되풀이되는 규칙을 찾아요" },
   D:{ name:"추상화선",   short:"추", color:"#E59A00", desc:"꼭 필요한 것만 남겨 나타내요" },
   L:{ name:"분해·논리선", short:"논", color:"#23974A", desc:"큰 문제를 쪼개고 차근차근 따져요" },
+  M:{ name:"모험선",     short:"모", color:"#D6336C", desc:"이야기 속 수수께끼를 직접 움직여 풀어요" },
   H:{ name:"도전선", short:"도", color:"#0E7C86", desc:"긴 이야기를 꼼꼼히 읽고 푸는 어려운 문제" },
 };
 const TOOLS = {
@@ -311,6 +335,19 @@ const TOOLS = {
 /* ================= 그림 도우미 ================= */
 const svg = (w, hgt, inner, label) => `<svg viewBox="0 0 ${w} ${hgt}" width="${w}" role="img" aria-label="${label||""}" xmlns="http://www.w3.org/2000/svg">${inner}</svg>`;
 const BEAD = { 빨강:"#E1393B", 파랑:"#1C86D1", 노랑:"#F2B705", 초록:"#23974A" };
+
+/* 거북이 로봇: 명령 펼치기와 그리기 */
+const rep=(n,body)=>({rep:n,body});
+const flat=prog=>prog.flatMap(c=>c&&c.rep?Array.from({length:c.rep},()=>flat(c.body)).flat():[c]);
+function turtleSvg(prog,size=120){
+  let x=0,y=0,d=0; const D=[[0,-1],[1,0],[0,1],[-1,0]], pts=[[0,0]];
+  for(const c of flat(prog)){ if(c==="R") d=(d+1)%4; else if(c==="L") d=(d+3)%4; else { const n=+c.slice(1); x+=D[d][0]*n; y+=D[d][1]*n; pts.push([x,y]); } }
+  const xs=pts.map(p=>p[0]), ys=pts.map(p=>p[1]), minx=Math.min(...xs), miny=Math.min(...ys), span=Math.max(Math.max(...xs)-minx, Math.max(...ys)-miny, 1);
+  const k=(size-24)/span, ox=12+((size-24)-(Math.max(...xs)-minx)*k)/2, oy=12+((size-24)-(Math.max(...ys)-miny)*k)/2, P=([a,b])=>[ox+(a-minx)*k, oy+(b-miny)*k];
+  let grid=""; for(let i=0;i<=span;i++){ const g=12+i*k; grid+=`<line x1="${g}" y1="12" x2="${g}" y2="${size-12}" stroke="#E6EAF0"/><line x1="12" y1="${g}" x2="${size-12}" y2="${g}" stroke="#E6EAF0"/>`; }
+  const path=pts.map((p,i)=>(i?"L":"M")+P(p).join(" ")).join(" "), [sx,sy]=P(pts[0]);
+  return `<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" aria-hidden="true">${grid}<path d="${path}" stroke="#18212F" stroke-width="3.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><circle cx="${sx}" cy="${sy}" r="5.5" fill="#D6336C"/></svg>`;
+}
 
 /* ================= 문제 ================= */
 const PROBLEMS = [
@@ -663,6 +700,131 @@ const PROBLEMS = [
   <p>1순위만 세면 피구가 가장 많지만, 규칙이 달라지면 결과도 달라져요. 지운 후보를 빠뜨리지 않고 다음 순위로 옮기는 것이 이 문제의 함정이에요.</p>`,
   tool:"<b>알고리즘</b>: 정해진 절차를 한 단계도 건너뛰지 않고 정확히 따르는 것. 같은 투표용지라도 세는 절차가 다르면 결과가 달라질 수 있어요." },
 
+{ id:"H4", line:"H", stars:3, title:"과학실 비밀 금고",
+  story:`<p>과학실 구석에 낡은 금고가 있어요. 금고 문에는 스위치 A, B, C가 달려 있고, 전구에 불이 들어오면 문이 ‘딸깍’ 열려요. 스위치를 올리면 그 스위치에서 나가는 전선에 전기가 흘러요.</p>
+  <p>전선 중간에는 세 종류의 상자가 있어요.</p>
+  <ul class="rules"><li><b>‘둘 다’ 상자</b>: 들어오는 두 전선에 <b>모두</b> 전기가 흘러야 내보내요.</li>
+  <li><b>‘하나라도’ 상자</b>: 들어오는 두 전선 가운데 <b>하나라도</b> 흐르면 내보내요.</li>
+  <li><b>‘거꾸로’ 상자</b>: 전기가 들어오면 내보내지 <b>않고</b>, 안 들어오면 내보내요.</li></ul>
+  <p>한 스위치에서 나온 전선이 둘로 갈라지면, 두 갈래 모두에 똑같이 전기가 흘러요.</p>`,
+  fig: () => {
+    const box=(x,y,w,t,c)=>`<rect x="${x}" y="${y}" width="${w}" height="44" rx="10" fill="${c}"/><text x="${x+w/2}" y="${y+28}" text-anchor="middle" font-size="16" font-weight="600" fill="#fff">${t}</text>`;
+    const sw=(y,n)=>`<rect x="8" y="${y-18}" width="46" height="36" rx="8" fill="#fff" stroke="#18212F" stroke-width="2"/><text x="31" y="${y+7}" text-anchor="middle" font-size="18" font-weight="600" fill="#18212F">${n}</text>`;
+    const w=d=>`<path d="${d}" stroke="#18212F" stroke-width="2.5" fill="none"/>`;
+    let s=w("M54 60 H120 V58 H200")+w("M120 60 V200 H330")+w("M54 120 H160 V82 H200")+w("M54 240 H150")+w("M240 240 H290 V222 H330")+w("M300 70 H360 V110 H400")+w("M430 211 H380 V150 H400")+w("M500 130 H530");
+    s+=sw(60,"A")+sw(120,"B")+sw(240,"C");
+    s+=`<circle cx="120" cy="60" r="4" fill="#18212F"/>`;
+    s+=box(200,48,100,"둘 다","#0E7C86")+box(150,218,90,"거꾸로","#566173")+box(330,189,100,"둘 다","#0E7C86")+box(400,108,100,"하나라도","#1C86D1");
+    s+=`<circle cx="550" cy="130" r="20" fill="#FFF3B0" stroke="#18212F" stroke-width="2.5"/><path d="M543 150 h14 v10 h-14z" fill="#9AA3B2"/><text x="550" y="176" text-anchor="middle" font-size="13" fill="#566173">전구</text>`;
+    return svg(580,270,s,"A와 B가 첫 번째 둘 다 상자로 들어가요. A는 갈라져서, 거꾸로 상자를 지난 C와 함께 두 번째 둘 다 상자로 들어가요. 두 둘 다 상자의 출력이 하나라도 상자로 들어가 전구에 이어져요.");
+  },
+  ask:"스위치 세 개를 올리고 내리는 방법은 모두 8가지예요. 그중 전구에 불이 들어오는 방법은 몇 가지일까요?",
+  type:"number", answer:3, unit:"가지",
+  explain:`<p>두 ‘둘 다’ 상자에 모두 A가 들어가요. 그래서 <b>A가 내려가 있으면</b> 두 상자 모두 꺼지고 전구도 꺼져요. A를 올린 4가지만 보면 돼요.</p>
+  <p>A를 올렸을 때 전구가 켜지려면 위쪽 상자(B가 올라감)나 아래쪽 상자(C가 내려가서 ‘거꾸로’가 내보냄) 가운데 하나라도 켜져야 해요.</p>
+  <p>A·B·C = 올림·올림·올림 ✓, 올림·올림·내림 ✓, 올림·내림·내림 ✓, 올림·내림·올림 ✗. 그래서 <b>3가지</b>예요.</p>`,
+  tool:"<b>논리 회로</b>: ‘둘 다(AND)’, ‘하나라도(OR)’, ‘거꾸로(NOT)’ 상자를 엮어 판단을 만드는 것. 컴퓨터 칩 속에는 이런 상자가 수십억 개 들어 있어요." },
+
+{ id:"H5", line:"H", stars:3, title:"롤러코스터 줄서기",
+  story:`<p>놀이공원 롤러코스터는 <b>한 칸에 4명</b>씩 타요. 줄에는 함께 온 팀 10팀이 서 있어요. 직원은 이 규칙대로 태워요.</p>
+  <ol class="rules"><li>맨 앞 팀부터 차례로 태운다. 한 팀은 꼭 <b>같은 칸</b>에 함께 타야 한다.</li>
+  <li>맨 앞 팀이 지금 칸의 남은 자리에 다 탈 수 없으면 그 팀은 다음 칸을 기다린다. <b>뒤에 있는 팀이 앞질러 탈 수는 없다.</b></li>
+  <li><b>혼자 온 사람</b>(1명인 팀)은 처음부터 ‘혼자 타는 줄’에 따로 서 있다. 칸이 출발하기 직전에 빈자리가 남아 있으면, 혼자 타는 줄의 맨 앞 사람부터 빈자리에 탄다.</li>
+  <li>칸은 한 번에 하나씩 출발한다.</li></ol>
+  <p>토리네는 <b>3명</b>이 함께 왔고, 원래 줄의 <b>8번째 팀</b>이에요. 그림은 혼자 온 사람들이 따로 줄을 선 뒤의 모습이에요.</p>`,
+  fig: () => {
+    const teams=[[1,2],[2,3],[5,4],[6,2],[7,4],[8,3],[9,3]], singles=[3,4,10]; let s="";
+    const person=(cx,cy,c)=>`<circle cx="${cx}" cy="${cy-9}" r="6" fill="${c}"/><rect x="${cx-7}" y="${cy-2}" width="14" height="14" rx="6" fill="${c}"/>`;
+    s+=`<rect x="20" y="6" width="150" height="34" rx="10" fill="#FFD43B" stroke="#18212F" stroke-width="2"/><text x="95" y="29" text-anchor="middle" font-size="16" font-weight="600" fill="#18212F">🎢 타는 곳</text>`;
+    s+=`<text x="95" y="62" text-anchor="middle" font-size="14" font-weight="600" fill="#566173">큰 줄 (위가 맨 앞)</text><text x="300" y="62" text-anchor="middle" font-size="14" font-weight="600" fill="#566173">혼자 타는 줄</text>`;
+    teams.forEach(([no,n],k)=>{ const y=74+k*46, tori=no===8, c=tori?"#D6336C":"#0E7C86";
+      s+=`<rect x="20" y="${y}" width="150" height="40" rx="10" fill="${tori?"#FCE4EC":"#E3F2F3"}" stroke="${c}" stroke-width="2"/><text x="32" y="${y+26}" font-size="14" font-weight="600" fill="${c}">${tori?"8번 토리네":no+"번 팀"}</text>`;
+      for(let q=0;q<n;q++) s+=person(106+q*18,y+20,c); });
+    singles.forEach((no,k)=>{ const y=74+k*46; s+=`<rect x="250" y="${y}" width="100" height="40" rx="10" fill="#F4F6FA" stroke="#566173" stroke-width="2"/><text x="264" y="${y+26}" font-size="14" font-weight="600" fill="#566173">${no}번</text>`+person(322,y+20,"#566173"); });
+    s+=`<path d="M95 72 v-26 M300 72 v-10 q0 -12 -12 -12 h-110" stroke="#566173" stroke-width="2" fill="none" stroke-dasharray="4 4"/>`;
+    return svg(370,400,s,"큰 줄은 맨 앞부터 1번 팀 2명, 2번 팀 3명, 5번 팀 4명, 6번 팀 2명, 7번 팀 4명, 8번 토리네 3명, 9번 팀 3명. 혼자 타는 줄은 맨 앞부터 3번, 4번, 10번.");
+  },
+  ask:"토리네는 몇 번째 칸에 탈까요?",
+  type:"number", answer:6, unit:"번째 칸",
+  explain:`<p>칸마다 차례로 태워 보면</p>
+  <p>1칸: 1번 팀 2명. 2번 팀(3명)은 못 타요 → 빈 두 자리에 혼자 줄의 3번, 4번이 타요.<br>
+  2칸: 2번 팀 3명 + 혼자 줄의 10번.<br>3칸: 5번 팀 4명.<br>
+  4칸: 6번 팀 2명. 7번 팀(4명)은 못 타고, 혼자 줄도 비어서 두 자리를 비운 채 출발해요.<br>
+  5칸: 7번 팀 4명.<br>6칸: <b>토리네</b>!</p>
+  <p>혼자 타는 줄을 빼먹으면 7번째, 뒤 팀이 빈자리에 앞질러 탄다고 잘못 읽으면 5번째가 나와요. 규칙 네 줄을 하나도 빠짐없이 지켜야 해요.</p>`,
+  tool:"<b>큐(대기열)와 시뮬레이션</b>: 먼저 온 순서대로 처리하는 줄을 규칙대로 한 단계씩 흉내 내어 결과를 알아내는 것" },
+
+/* ---------- 모험선 ---------- */
+{ id:"M1", line:"M", stars:2, title:"필통 속 비밀 쪽지",
+  story:`<p>쉬는 시간, 도치의 필통에서 꼬깃꼬깃 접힌 쪽지가 나왔어요. 펼쳐 보니 숫자만 잔뜩! 다미가 보낸 쪽지 같아요.</p>
+  <p>다미와 도치는 둘만 아는 <b>암호판</b>을 쓰기로 약속했어요. 두 자리 수 하나가 글자 하나예요. <b>앞자리</b>는 위에서 몇 번째 줄인지, <b>뒷자리</b>는 왼쪽에서 몇 번째 칸인지를 뜻해요. 예를 들어 23은 둘째 줄 셋째 칸이니까 ‘아’예요.</p>
+  <p>그런데 장난꾸러기 다미는 다른 친구가 몰래 읽지 못하도록, 줄 번호와 칸 번호를 <b>모두 1씩 크게</b> 바꿔 적었어요. 5보다 1 큰 수는 다시 <b>1</b>로 적어요.</p>`,
+  fig: () => {
+    const G=[["가","나","다","라","마"],["바","사","아","자","차"],["카","타","파","하","도"],["서","관","놀","이","터"],["운","동","장","뒤","문"]]; let s="";
+    for(let c=0;c<5;c++) s+=`<text x="${62+c*46}" y="22" text-anchor="middle" font-size="14" font-weight="600" fill="#D6336C">${c+1}</text>`;
+    G.forEach((row,r)=>{ s+=`<text x="20" y="${58+r*46}" text-anchor="middle" font-size="14" font-weight="600" fill="#D6336C">${r+1}</text>`;
+      row.forEach((g,c)=>{ s+=`<rect x="${40+c*46}" y="${32+r*46}" width="44" height="44" rx="6" fill="#fff" stroke="#D3D9E2" stroke-width="1.5"/><text x="${62+c*46}" y="${61+r*46}" text-anchor="middle" font-size="20" fill="#18212F">${g}</text>`; }); });
+    s+=`<g transform="rotate(-4 400 140)"><rect x="300" y="70" width="200" height="130" rx="4" fill="#FFF6C9" stroke="#D9C46A" stroke-width="2"/><path d="M300 110 h200" stroke="#E8D98C" stroke-dasharray="4 4"/><text x="400" y="100" text-anchor="middle" font-size="15" fill="#7A6A20">도치에게</text><text x="400" y="145" text-anchor="middle" font-size="26" font-weight="600" fill="#18212F" letter-spacing="2">41 52 53 15</text><text x="400" y="182" text-anchor="middle" font-size="14" fill="#7A6A20">방과 후에 여기서 만나!</text></g>`;
+    return svg(520,270,s,"암호판: 1줄 가 나 다 라 마, 2줄 바 사 아 자 차, 3줄 카 타 파 하 도, 4줄 서 관 놀 이 터, 5줄 운 동 장 뒤 문. 쪽지에는 41 52 53 15, 방과 후에 여기서 만나!");
+  },
+  ask:"다미가 만나자고 한 곳은 어디일까요?",
+  type:"choice",
+  options:[{html:"도서관 뒤",ok:true},{html:"운동장 뒤"},{html:"놀이터 문"},{html:"서동장마"}],
+  explain:`<p>숫자마다 앞자리와 뒷자리를 <b>1씩 작게</b> 되돌려야 해요. 1을 되돌리면 5가 돼요.</p>
+  <p>41 → 3줄 5칸 <b>도</b>, 52 → 4줄 1칸 <b>서</b>, 53 → 4줄 2칸 <b>관</b>, 15 → 5줄 4칸 <b>뒤</b>. 그래서 <b>도서관 뒤</b>예요.</p>
+  <p>숫자를 그대로 읽으면 ‘서동장마’라는 엉뚱한 말이 나와요. 다미의 장난(열쇠)을 알아야만 제대로 읽을 수 있어요.</p>`,
+  tool:"<b>암호</b>: 약속한 규칙(열쇠)으로 글을 바꾸는 것. 열쇠를 아는 사람만 원래 글로 되돌릴 수 있어요. 인터넷 메시지도 이렇게 지켜요." },
+
+{ id:"M2", line:"M", stars:3, title:"거북이 로봇 엉금이",
+  story:`<p>미술 시간, 거북이 로봇 ‘엉금이’가 바닥에 그림을 그려요. 꼬리에 펜이 달려 있어서 지나간 자리에 선이 남아요.</p>
+  <p>‘앞으로 □칸’은 보고 있는 쪽으로 □칸 가요. ‘오른쪽으로 돌기’와 ‘왼쪽으로 돌기’는 제자리에서 몸만 90도 돌려요. 반복 안에 또 반복이 들어 있으면 <b>안쪽 반복을 다 끝내야</b> 바깥 반복 한 번이 끝나요.</p>
+  <p>엉금이는 처음에 <b>위쪽</b>을 보고 있어요. 친구들이 엉금이에게 이 프로그램을 보냈어요.</p>
+  <div class="code-blk">다음을 <span class="v">3</span>번 반복:<div class="in">앞으로 <span class="v">2</span>칸<br>오른쪽으로 돌기<br>다음을 <span class="v">2</span>번 반복:<div class="in">앞으로 <span class="v">1</span>칸<br>왼쪽으로 돌기</div></div></div>`,
+  ask:"엉금이가 그린 그림은 어느 것일까요? (분홍 점이 출발한 곳이에요)",
+  type:"choice",
+  options:[
+    { prog:[rep(3,["F2","R",rep(2,["F1","L"])])], ok:true },
+    { prog:[rep(4,["F2","R",rep(2,["F1","L"])])] },
+    { prog:[rep(3,["F2","L",rep(2,["F1","R"])])] },
+    { prog:[rep(3,["F2","R","F1","L"])] },
+  ].map((o,i)=>({ ok:o.ok, aria:`그림 ${"가나다라"[i]}`, html:turtleSvg(o.prog,130) })),
+  explain:`<p>바깥 반복 한 번을 따라가 보면: 위로 2칸 → 오른쪽으로 돌아 1칸 → 왼쪽으로 돌아 1칸 → 다시 왼쪽으로 돌기. 처음과 비교하면 몸이 <b>왼쪽으로 한 번 돈</b> 상태로 끝나요.</p>
+  <p>그래서 바깥 반복이 한 번 돌 때마다 같은 ‘ㄱ자 꺾임 모양’이 왼쪽으로 90도씩 돌아가며 이어 붙어요. 세 번이니까 바람개비의 <b>네 날개 중 세 개</b>만 그려지고 끝나요.</p>
+  <p>네 번 반복하면 바람개비가 완성되고(보기 하나가 그 함정이에요), 방향을 반대로 돌면 거울에 비친 모양, 안쪽 반복을 빼먹으면 계단 모양이 나와요.</p>`,
+  tool:"<b>반복과 중첩</b>: 반복 안에 반복을 넣으면 짧은 프로그램으로 복잡한 그림을 그릴 수 있어요. 한 번 반복했을 때 무엇이 바뀌는지 찾는 것이 핵심이에요." },
+
+{ id:"M3", line:"M", stars:3, title:"토리의 마술 카드",
+  story:`<p>토리가 장기자랑에서 마술을 했어요. 친구들이 한쪽은 검정, 한쪽은 하양인 카드 25장을 마음대로 놓아 5×5 판을 만들었어요.</p>
+  <p>토리는 “더 어렵게 해 볼게!” 하며 오른쪽에 한 칸, 아래쪽에 한 줄을 더 놓아 6×6 판으로 만들었어요(점선 카드). 그러고는 뒤돌아섰고, 친구 한 명이 카드 <b>딱 한 장</b>을 몰래 뒤집었어요. 토리는 돌아서자마자 뒤집힌 카드를 콕 집어냈어요!</p>
+  <p>비밀은 토리가 카드를 덧놓을 때 지킨 규칙이에요. 토리는 <b>모든 가로줄과 모든 세로줄에 검은 카드가 짝수 장</b>(0, 2, 4, 6장)이 되도록 카드를 골라 놓았어요.</p>`,
+  ask:"아래는 친구가 한 장을 뒤집은 뒤의 판이에요. 뒤집힌 카드를 찾아 눌러 보세요.",
+  type:"pickcell",
+  grid:["101101","010010","110101","000001","100111","100100"],
+  explain:`<p>줄마다 검은 카드를 세어 보세요. 다른 줄은 모두 짝수인데 <b>위에서 넷째 가로줄</b>만 홀수(1장)예요. 세로줄에서는 <b>왼쪽에서 셋째 줄</b>만 홀수(1장)예요.</p>
+  <p>두 줄이 만나는 카드, 곧 <b>넷째 줄 셋째 칸</b>이 뒤집힌 카드예요. 원래는 검정이었어요.</p>
+  <p>컴퓨터도 자료를 보내거나 저장할 때 이렇게 ‘확인용 칸’을 덧붙여서, 중간에 틀어진 곳을 찾아 고쳐요. QR 코드가 조금 찢어져도 읽히는 까닭이에요.</p>`,
+  tool:"<b>오류 찾기(패리티)</b>: 짝수·홀수 규칙을 지키는 확인용 정보를 덧붙여, 자료가 바뀐 곳을 찾아내는 방법" },
+
+{ id:"M4", line:"M", stars:3, title:"곰 아저씨의 도넛 탑",
+  story:`<p>곰 아저씨네 도넛 가게 진열대에는 막대가 세 개 있어요. 왼쪽 막대에 크기가 다른 도넛 4개가 아래부터 큰 순서로 꽂혀 있어요. 오늘은 이 도넛 탑을 <b>오른쪽 막대</b>로 똑같이 옮겨야 해요.</p>
+  <p>도넛은 한 번에 <b>하나씩</b>, 막대 <b>맨 위</b>에 있는 것만 옮길 수 있어요. 큰 도넛을 작은 도넛 위에 올리면 작은 도넛이 찌그러지니까 안 돼요. 가운데 막대는 잠깐 놓아 두는 데 써도 돼요.</p>
+  <p>도넛이 식기 전에, 아저씨는 <b>15번</b> 안에 다 옮기고 싶어 해요.</p>`,
+  ask:"옮길 도넛이 있는 막대를 누른 다음, 놓을 막대를 눌러요. 15번 안에 탑을 오른쪽 막대로 옮겨 보세요.",
+  type:"hanoi", n:4, limit:15,
+  explain:`<p>도넛 4개 탑을 옮기려면, 맨 아래 큰 도넛 위의 <b>3개 탑을 먼저 가운데로</b> 옮기고(7번), 큰 도넛을 오른쪽으로 옮긴 뒤(1번), <b>3개 탑을 다시 그 위로</b> 옮기면 돼요(7번). 7 + 1 + 7 = <b>15번</b>.</p>
+  <p>3개 탑도 똑같이 ‘2개 탑 옮기기(3번) + 1번 + 2개 탑 옮기기(3번)’ = 7번이에요. 도넛이 하나 늘 때마다 횟수는 ‘두 배 + 1’이 돼요: 1, 3, 7, 15, 31….</p>`,
+  tool:"<b>재귀</b>: 큰 문제 안에서 같은 모양의 더 작은 문제를 찾아, 작은 문제의 풀이를 그대로 되풀이해 쓰는 생각법" },
+
+{ id:"M5", line:"M", stars:3, title:"축제 부스 천막 색",
+  story:`<p>학교 축제 날, 운동장에 부스 7개가 들어섰어요. 처음 온 손님이 헷갈리지 않도록, <b>벽을 맞대고 붙어 있는 부스끼리는 천막 색을 다르게</b> 하기로 했어요. 모서리만 살짝 닿은 부스는 붙어 있지 않은 것으로 쳐요.</p>
+  <p>그런데 창고에 남은 천막은 <b>빨강, 파랑, 노랑 세 가지 색</b>뿐이에요. 같은 색 천막은 얼마든지 있어요.</p>`,
+  ask:"부스를 누를 때마다 천막 색이 바뀌어요. 세 가지 색으로 모든 부스를 규칙에 맞게 칠해 보세요.",
+  type:"color",
+  booths:{ 솜사탕:[0,0,2,1], 페이스페인팅:[2,0,1,1], 보물찾기:[3,0,1,2], 다트:[0,1,1,1], "귀신의 집":[1,1,2,1], 팝콘:[0,2,2,1], 사진관:[2,2,2,1] },
+  explain:`<p>먼저 가장 많은 부스와 붙어 있는 곳을 찾아요. <b>귀신의 집</b>은 다른 여섯 부스 모두와 붙어 있어서, 귀신의 집 색은 다른 어떤 부스에도 쓸 수 없어요.</p>
+  <p>남은 여섯 부스는 솜사탕 → 페이스페인팅 → 보물찾기 → 사진관 → 팝콘 → 다트 → 솜사탕처럼 <b>고리</b> 모양으로 이어져 있어요. 고리를 따라 두 색을 번갈아 칠하면 돼요. 고리의 부스 수가 짝수(6개)라서 처음과 끝이 부딪히지 않아요.</p>
+  <p>예: 귀신의 집 노랑 / 솜사탕·보물찾기·팝콘 빨강 / 페이스페인팅·사진관·다트 파랑.</p>`,
+  tool:"<b>그래프 색칠하기</b>: 서로 붙어 있는(부딪히는) 것끼리 다른 색을 주는 문제. 시험 시간표 짜기, 와이파이 채널 나누기에도 쓰여요." }
 ];
 
 /* ================= 그래프 도우미 ================= */
@@ -710,6 +872,68 @@ function boatMin(p){
 }
 /* ================= 문제 엔진 ================= */
 const ENGINES = {
+  pickcell(p, host){
+    const N=p.grid.length; let pick=null; const g=h("div",{class:"pgrid",role:"group","aria-label":"카드 판"});
+    const cells=[];
+    p.grid.forEach((row,r)=>[...row].forEach((v,c)=>{ const b=h("button",{class:"pc"+(v==="1"?" b":"")+((r===N-1||c===N-1)?" extra":"")+(c===N-2?" gap-r":"")+(r===N-2?" gap-b":""),type:"button","aria-pressed":"false","aria-label":`${r+1}줄 ${c+1}칸 ${v==="1"?"검정":"하양"}`});
+      b.onclick=()=>{ pick=[r,c]; cells.forEach(x=>x.setAttribute("aria-pressed","false")); b.setAttribute("aria-pressed","true"); }; cells.push(b); g.append(b); }));
+    host.append(g);
+    const rowOdd=p.grid.findIndex(row=>[...row].filter(v=>v==="1").length%2===1);
+    const colOdd=[...Array(N).keys()].find(c=>p.grid.filter(row=>row[c]==="1").length%2===1);
+    return ()=> !pick?{need:"카드를 한 장 눌러 주세요."}:{ok:pick[0]===rowOdd&&pick[1]===colOdd};
+  },
+  hanoi(p, host){
+    const fresh=()=>[Array.from({length:p.n},(_,i)=>p.n-i),[],[]];
+    let st=fresh(), sel=null, moves=0, hist=[];
+    const COL=["#F4A261","#E76F51","#F7C6D9","#8ECAE6","#B5E48C","#CDB4DB"];
+    const pegsEl=h("div",{class:"pegs"}), info=h("div",{class:"bstat"}), msg=h("div",{class:"bmsg","aria-live":"polite"});
+    const names=["왼쪽","가운데","오른쪽"];
+    const draw=()=>{
+      pegsEl.replaceChildren(...st.map((peg,i)=>{ const b=h("button",{class:"peg"+(sel===i?" sel":""),type:"button","aria-label":`${names[i]} 막대, 도넛 ${peg.length}개${peg.length?`, 맨 위 크기 ${peg[peg.length-1]}`:""}`},h("span",{class:"lab"},names[i]),
+        ...peg.map(d=>h("span",{class:"dn",style:`width:${22+d*14}%;background-color:${COL[d-1]}`})));
+        b.onclick=()=>tap(i); return b; }));
+      info.replaceChildren(h("span",{},`옮긴 횟수 ${moves}번 / ${p.limit}번`));
+    };
+    const tap=i=>{
+      if(sel===null){ if(!st[i].length){ msg.textContent="빈 막대예요. 도넛이 있는 막대를 먼저 눌러요."; return; } sel=i; msg.textContent=""; draw(); return; }
+      if(sel===i){ sel=null; draw(); return; }
+      const a=st[sel], b=st[i], d=a[a.length-1];
+      if(b.length&&b[b.length-1]<d){ msg.textContent="큰 도넛은 작은 도넛 위에 올릴 수 없어요."; sel=null; draw(); return; }
+      hist.push(JSON.stringify(st)); b.push(a.pop()); moves++; sel=null; msg.textContent= st[2].length===p.n?"탑을 다 옮겼어요. ‘확인하기’를 눌러 보세요.":""; draw();
+    };
+    draw();
+    host.append(pegsEl,info,msg,h("div",{class:"row"},
+      h("button",{class:"btn ghost",type:"button",onclick:()=>{ if(!hist.length) return; st=JSON.parse(hist.pop()); moves--; sel=null; msg.textContent=""; draw(); }},"한 번 되돌리기"),
+      h("button",{class:"btn ghost",type:"button",onclick:()=>{ st=fresh(); sel=null; moves=0; hist=[]; msg.textContent=""; draw(); }},"처음부터")));
+    return ()=>{
+      if(st[2].length!==p.n) return {need:"도넛을 모두 오른쪽 막대로 옮긴 뒤 확인해 주세요."};
+      if(moves>p.limit) return {ok:false,msg:`${moves}번 옮겼어요. ${p.limit}번 안에 옮겨야 해요.`};
+      return {ok:true,msg:`${moves}번 만에 옮겼어요.`};
+    };
+  },
+  color(p, host){
+    const NS="http://www.w3.org/2000/svg", mk=(t,a)=>{const e=document.createElementNS(NS,t); for(const k in a) e.setAttribute(k,a[k]); return e;};
+    const U=135, names=Object.keys(p.booths), PAL=[["#FFFFFF","색 없음"],["#F28B82","빨강"],["#7FB3E8","파랑"],["#FFE066","노랑"]];
+    const col=Object.fromEntries(names.map(n=>[n,0]));
+    const adj=(a,b)=>{ const[x1,y1,w1,h1]=p.booths[a],[x2,y2,w2,h2]=p.booths[b]; const ox=Math.min(x1+w1,x2+w2)-Math.max(x1,x2), oy=Math.min(y1+h1,y2+h2)-Math.max(y1,y2); return (ox>0&&oy===0)||(oy>0&&ox===0); };
+    const root=mk("svg",{viewBox:`0 0 ${4*U+8} ${3*U+8}`,class:"cmap",role:"group","aria-label":"축제 부스 배치도"});
+    const els={};
+    for(const n of names){ const [x,y,w,hh]=p.booths[n]; const g=mk("g",{class:"bo",tabindex:0,role:"button"});
+      const r=mk("rect",{x:4+x*U,y:4+y*U,width:w*U,height:hh*U,fill:"#fff",stroke:"#18212F","stroke-width":3});
+      const t=mk("text",{x:4+x*U+w*U/2,y:4+y*U+hh*U/2+4,"text-anchor":"middle","font-size":n.length>4?17:20,"font-weight":600,fill:"#18212F"}); t.textContent=n;
+      const t2=mk("text",{x:4+x*U+w*U/2,y:4+y*U+hh*U/2+28,"text-anchor":"middle","font-size":14,fill:"#566173"});
+      g.append(r,t,t2); root.append(g); els[n]={g,r,t2};
+      onActivate(g,()=>{ col[n]=(col[n]+1)%PAL.length; draw(); }); }
+    const draw=()=>{ for(const n of names){ els[n].r.setAttribute("fill",PAL[col[n]][0]); els[n].t2.textContent=col[n]?PAL[col[n]][1]:"누르세요"; els[n].g.setAttribute("aria-label",`${n} 부스, ${PAL[col[n]][1]}`); } };
+    draw();
+    host.append(root,h("div",{class:"swatch"},...PAL.slice(1).map(([c,nm])=>h("span",{},h("i",{style:`background:${c}`}),nm))),
+      h("div",{class:"row",style:"justify-content:center"},h("button",{class:"btn ghost",type:"button",onclick:()=>{ names.forEach(n=>col[n]=0); draw(); }},"모두 지우기")));
+    return ()=>{
+      if(names.some(n=>!col[n])) return {need:"모든 부스에 천막 색을 칠해 주세요."};
+      for(let i=0;i<names.length;i++) for(let j=i+1;j<names.length;j++) if(adj(names[i],names[j])&&col[names[i]]===col[names[j]]) return {ok:false};
+      return {ok:true};
+    };
+  },
   boat(p, host){
     const ids=p.chars.map(c=>c.id), C=Object.fromEntries(p.chars.map(c=>[c.id,c]));
     const fresh=()=>({L:new Set(ids),side:0,boat:[],n:0,time:0,dead:null});
@@ -776,9 +1000,10 @@ const ENGINES = {
   },
   choice(p, host){
     let pick=-1; const wrap=h("div",{class:"opts",role:"radiogroup","aria-label":p.ask});
-    const btns=p.options.map((o,i)=>{ const b=h("button",{class:"opt",type:"button",role:"radio","aria-checked":"false","aria-pressed":"false","aria-label":o.aria||null,html:o.html,onclick:()=>{pick=i;btns.forEach((x,j)=>{x.setAttribute("aria-pressed",j===i);x.setAttribute("aria-checked",j===i);});}}); return b; });
+    const opts=shuffle(p.options);
+    const btns=opts.map((o,i)=>{ const b=h("button",{class:"opt",type:"button",role:"radio","aria-checked":"false","aria-pressed":"false","aria-label":o.aria||null,html:o.html,onclick:()=>{pick=i;btns.forEach((x,j)=>{x.setAttribute("aria-pressed",j===i);x.setAttribute("aria-checked",j===i);});}}); return b; });
     wrap.append(...btns); host.append(wrap);
-    return ()=> pick<0 ? {need:"답을 하나 골라 주세요."} : {ok:!!p.options[pick].ok};
+    return ()=> pick<0 ? {need:"답을 하나 골라 주세요."} : {ok:!!opts[pick].ok};
   },
   number(p, host){
     if(p.widget) p.widget(host,p);
@@ -970,7 +1195,7 @@ function renderStation(p){
 /* ================= 정답·해설 모음 ================= */
 const KEYS = {
   B1:"배를 7번 움직이기 (닭을 한 번 다시 데려오는 수가 핵심)", B2:"배 9번: 토끼 둘이 배를 되돌려 주며 곰을 한 마리씩 옮기기", B3:"5번 (곰+다미 100kg를 한 번에)", B4:"11번 만에 다툼 없이 건너기", B5:"17분 (토리+곰을 함께 보내기)",
-  P3:"윗줄 빨강·노랑, 아랫줄 초록·빨강", H1:"다미 (3 → 2 → 1 → 5 → 4)", A1:"명령 13개: ↑ →→ ↑↑ → ↑ →→ ↓↓↓↓", A4:"집 → 공원 → 도서관 → 시장 → 학교 (15분)", D1:"16, 2, 1 카드만 앞면 (이진수 10011)", D2:"하트 모양", D5:"라–마, 나–마, 가–나, 다–바, 나–다 (합 18m)",
+  P3:"윗줄 빨강·노랑, 아랫줄 초록·빨강", H1:"다미 (3 → 2 → 1 → 5 → 4)", A1:"명령 13개: ↑ →→ ↑↑ → ↑ →→ ↓↓↓↓", M2:"세 날개 바람개비 모양 (ㄱ자가 왼쪽으로 돌며 3번)", M3:"위에서 넷째 줄, 왼쪽에서 셋째 칸", M4:"15번 (3개 탑을 가운데로 7번 → 큰 도넛 1번 → 3개 탑을 오른쪽으로 7번)", M5:"귀신의 집 한 색, 나머지 여섯 부스는 고리를 따라 두 색 번갈아",  A4:"집 → 공원 → 도서관 → 시장 → 학교 (15분)", D1:"16, 2, 1 카드만 앞면 (이진수 10011)", D2:"하트 모양", D5:"라–마, 나–마, 가–나, 다–바, 나–다 (합 18m)",
 };
 const strip = html => { const d=document.createElement("div"); d.innerHTML=html; return d.textContent.trim().replace(/\s+/g," "); };
 function answerText(p){
