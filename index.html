@@ -401,12 +401,12 @@ const PROBLEMS = [
   rule:S=>{ const d=[...S].filter(x=>x.startsWith("강아지")).length, c=[...S].filter(x=>x.startsWith("고양이")).length; return d>0&&c>d ? `강아지 ${d}마리 곁에 고양이가 ${c}마리라 다툼이 일어났어요!` : null; },
   explain:`<p>가장 짧게는 <b>11번</b>이에요. 예를 들면</p><p>① 고양이 둘 건너기 ② 고양이 하나 돌아오기 ③ 고양이 둘 건너기 ④ 고양이 하나 돌아오기 ⑤ 강아지 둘 건너기 ⑥ <b>강아지 하나+고양이 하나 돌아오기</b> ⑦ 강아지 둘 건너기 ⑧ 고양이 하나 돌아오기 ⑨ 고양이 둘 건너기 ⑩ 고양이 하나 돌아오기 ⑪ 고양이 둘 건너기.</p><p>강가마다 ‘강아지 수, 고양이 수’를 숫자 두 개로만 적어 두면 동물 하나하나를 따로 생각하지 않아도 돼요. 이렇게 상태를 간단히 나타내면 막다른 길을 피하기 쉬워요.</p>` },
 
-{ id:"B5", line:"B", stars:3, title:"17분 안에 건너기",
+{ id:"B5", line:"B", stars:3, title:"가장 빨리 건너기",
   story:`<p>네 친구가 밤에 강을 건너요. 배에는 <b>두 명까지</b> 탈 수 있고, 누구나 노를 저을 수 있어요. 친구마다 노 젓는 빠르기가 달라서, 둘이 타면 <b>느린 친구의 시간</b>만큼 걸려요.</p>`,
-  ask:"모두 합해 17분 안에 건너편으로 옮겨 보세요.",
-  type:"boat", cap:2, timeLimit:17,
+  ask:"모두 건너는 데 걸리는 시간을 가장 짧게 만들어 보세요. 가장 짧은 시간이 나올 때까지 도전!",
+  type:"boat", cap:2, fastest:true,
   chars:[{id:"다미",em:"🦦",t:1},{id:"도치",em:"🦔",t:2},{id:"토리",em:"🐰",t:5},{id:"곰",em:"🐻",t:10}],
-  explain:`<p>① 다미+도치 건너기(2분) ② 다미 돌아오기(1분) ③ <b>토리+곰 함께</b> 건너기(10분) ④ 도치 돌아오기(2분) ⑤ 다미+도치 건너기(2분). 모두 <b>17분</b>.</p><p>가장 빠른 다미가 모두를 한 명씩 데려다주면 2+1+5+1+10 = 19분이에요. 가장 느린 둘을 <b>한 배에 같이</b> 태워 느린 시간을 한 번만 쓰는 것이 핵심이에요.</p>` },
+  explain:`<p>가장 짧은 시간은 <b>17분</b>이에요.</p><p>① 다미+도치 건너기(2분) ② 다미 돌아오기(1분) ③ <b>토리+곰 함께</b> 건너기(10분) ④ 도치 돌아오기(2분) ⑤ 다미+도치 건너기(2분). 모두 <b>17분</b>.</p><p>가장 빠른 다미가 모두를 한 명씩 데려다주면 2+1+5+1+10 = 19분이에요. 가장 느린 둘을 <b>한 배에 같이</b> 태워 느린 시간을 한 번만 쓰는 것이 핵심이에요.</p>` },
 
 /* ---------- 알고리즘선 ---------- */
 { id:"A1", line:"A", stars:1, title:"청소 로봇",
@@ -882,6 +882,11 @@ function boatMin(p){
   const ids=p.chars.map(c=>c.id), C=Object.fromEntries(p.chars.map(c=>[c.id,c])), n=ids.length, subs=[];
   for(let m=1;m<(1<<n);m++){ const s=ids.filter((_,i)=>m>>i&1); if(p.cap&&s.length>p.cap) continue; if(p.maxW&&s.reduce((a,x)=>a+C[x].w,0)>p.maxW) continue; if(!s.some(x=>C[x].row!==false)) continue; subs.push(s); }
   const key=(L,side)=>[...L].sort().join()+"|"+side; let q=[[new Set(ids),0,0]]; const seen=new Set([key(q[0][0],0)]);
+  if(p.fastest){ const best=new Map([[key(q[0][0],0),0]]);
+    while(q.length){ q.sort((a,b)=>a[2]-b[2]); const [L,side,d]=q.shift(); if(!L.size) return d; const here=side===0?L:new Set(ids.filter(x=>!L.has(x)));
+      for(const s of subs){ if(!s.every(x=>here.has(x))) continue; const N=new Set(L); s.forEach(x=>side===0?N.delete(x):N.add(x));
+        const c=d+Math.max(...s.map(x=>C[x].t||0)), k=key(N,1-side); if(best.has(k)&&best.get(k)<=c) continue; best.set(k,c); q.push([N,1-side,c]); } }
+    return Infinity; }
   while(q.length){ const [L,side,d]=q.shift(); if(!L.size) return d; const here=side===0?L:new Set(ids.filter(x=>!L.has(x)));
     for(const s of subs){ if(!s.every(x=>here.has(x))) continue; const N=new Set(L); s.forEach(x=>side===0?N.delete(x):N.add(x));
       if(p.rule&&(p.rule(N)||p.rule(new Set(ids.filter(x=>!N.has(x)))))) continue; const k=key(N,1-side); if(!seen.has(k)){ seen.add(k); q.push([N,1-side,d+1]); } } }
@@ -954,7 +959,7 @@ const ENGINES = {
   boat(p, host){
     const ids=p.chars.map(c=>c.id), C=Object.fromEntries(p.chars.map(c=>[c.id,c]));
     const fresh=()=>({L:new Set(ids),side:0,boat:[],n:0,time:0,dead:null});
-    let st=fresh(), hist=[], moving=false;
+    let st=fresh(), hist=[], moving=false, record=null;
     const scene=h("div",{class:"scene"}), bankL=h("div",{class:"toks"}), bankR=h("div",{class:"toks"});
     const boatEl=h("div",{class:"boat"}), river=h("div",{class:"river"},boatEl);
     scene.append(h("div",{class:"bank"},h("div",{class:"tag"},"출발 강가"),bankL),river,h("div",{class:"bank"},h("div",{class:"tag"},"도착 강가"),bankR));
@@ -975,7 +980,7 @@ const ENGINES = {
       boatEl.replaceChildren(...(st.boat.length?st.boat.map(x=>tok(x,"boat")):[h("span",{class:"empty"},"빈 배")]));
       if(p.maxW) boatEl.append(h("span",{class:"load"},`${wsum()} / ${p.maxW}kg`));
       scene.classList.toggle("oops",!!st.dead);
-      stat.replaceChildren(h("span",{},`배가 움직인 횟수 ${st.n}번`+(p.limit?` / ${p.limit}번`:"")), p.timeLimit?h("span",{},`걸린 시간 ${st.time}분 / ${p.timeLimit}분`):"");
+      stat.replaceChildren(h("span",{},`배가 움직인 횟수 ${st.n}번`+(p.limit?` / ${p.limit}번`:"")), p.fastest?h("span",{},`걸린 시간 ${st.time}분`+(record!=null?` · 내 최고 기록 ${record}분`:"")):"");
     };
     const tap=(id,where)=>{
       if(moving) return; if(st.dead){ say("규칙을 어겼어요. ‘처음부터’를 눌러 다시 해 보세요.",true); return; }
@@ -999,7 +1004,7 @@ const ENGINES = {
       if(p.rule){ const R=new Set(ids.filter(x=>!st.L.has(x))); st.dead=p.rule(st.L)||p.rule(R); }
       moving=false; draw();
       if(st.dead) say("앗! "+st.dead,true);
-      else if(st.L.size===0) say("모두 건너편에 도착했어요. ‘확인하기’를 눌러 보세요.");
+      else if(st.L.size===0){ if(p.fastest&&(record==null||st.time<record)){ record=st.time; draw(); } say("모두 건너편에 도착했어요. ‘확인하기’를 눌러 보세요."); }
     };
     draw();
     host.append(scene,stat,msg,h("div",{class:"row"},
@@ -1010,9 +1015,9 @@ const ENGINES = {
       if(st.dead) return {ok:false,msg:"규칙을 어긴 채로는 끝낼 수 없어요."};
       if(st.L.size||st.boat.length) return {need:"모두 도착 강가로 옮긴 뒤 확인해 주세요."};
       if(p.limit&&st.n>p.limit) return {ok:false,msg:`배를 ${st.n}번 움직였어요. ${p.limit}번이어야 해요.`};
-      if(p.timeLimit&&st.time>p.timeLimit) return {ok:false,msg:`${st.time}분이 걸렸어요. ${p.timeLimit}분 안에 건너야 해요.`};
+      if(p.fastest){ const best=boatMin(p); if(st.time>best) return {ok:false,msg:`${st.time}분 걸렸어요. 더 빨리 건너는 방법이 있어요. ‘처음부터’를 눌러 다시 도전해 보세요!`}; }
       if(p.optimal){ const best=boatMin(p); if(st.n>best) return {ok:false,msg:`배를 ${st.n}번 움직였어요.`}; }
-      return {ok:true,msg:p.timeLimit?`${st.time}분 만에 모두 건넜어요.`:`배를 ${st.n}번 움직여 모두 건넜어요.`};
+      return {ok:true,msg:p.fastest?`${st.time}분 만에 모두 건넜어요. 가장 빠른 방법을 찾았어요!`:`배를 ${st.n}번 움직여 모두 건넜어요.`};
     };
   },
   choice(p, host){
