@@ -380,10 +380,10 @@ const PROBLEMS = [
 
 { id:"B2", line:"B", stars:2, title:"곰과 토끼의 나룻배",
   story:`<p>곰 두 마리(각 60kg)와 토끼 두 마리(각 30kg)가 강을 건너려고 해요. 배에는 <b>몸무게 합이 60kg까지</b>만 탈 수 있어요. 누구나 노를 저을 수 있고, 배가 움직이려면 누군가 타야 해요.</p>`,
-  ask:"배를 9번 움직여서 모두 건너편으로 옮겨 보세요.",
-  type:"boat", maxW:60, limit:9,
+  ask:"배를 가장 적게 움직여서 모두 건너편으로 옮겨 보세요. 가장 적은 횟수가 나올 때까지 도전!",
+  type:"boat", maxW:60, optimal:true,
   chars:[{id:"큰곰",em:"🐻",w:60},{id:"작은곰",em:"🐻",w:60},{id:"흰토끼",em:"🐰",w:30},{id:"갈색토끼",em:"🐰",w:30}],
-  explain:`<p>곰은 혼자서만 탈 수 있으니 배를 되돌려 줄 친구가 건너편에 있어야 해요. 그 역할을 토끼가 해요.</p><p>① 토끼 둘 건너기 ② 토끼 하나 돌아오기 ③ 곰 하나 건너기 ④ 건너편 토끼가 돌아오기 ⑤ 토끼 둘 건너기 ⑥ 토끼 하나 돌아오기 ⑦ 남은 곰 건너기 ⑧ 토끼 돌아오기 ⑨ 토끼 둘 건너기.</p><p>‘곰 한 마리를 옮기는 4번짜리 묶음’을 두 번 되풀이하고 마지막에 토끼 둘이 건너요.</p>` },
+  explain:`<p>가장 적게는 배를 <b>9번</b> 움직여요.</p><p>곰은 혼자서만 탈 수 있으니 배를 되돌려 줄 친구가 건너편에 있어야 해요. 그 역할을 토끼가 해요.</p><p>① 토끼 둘 건너기 ② 토끼 하나 돌아오기 ③ 곰 하나 건너기 ④ 건너편 토끼가 돌아오기 ⑤ 토끼 둘 건너기 ⑥ 토끼 하나 돌아오기 ⑦ 남은 곰 건너기 ⑧ 토끼 돌아오기 ⑨ 토끼 둘 건너기.</p><p>‘곰 한 마리를 옮기는 4번짜리 묶음’을 두 번 되풀이하고 마지막에 토끼 둘이 건너요.</p>` },
 
 { id:"B3", line:"B", stars:2, title:"100kg 나룻배",
   story:`<p>네 친구가 강을 건너요. 배에는 <b>몸무게 합이 100kg까지</b> 탈 수 있고, 몇 명이 타든 상관없어요. 누구나 노를 저을 수 있어요.</p>`,
@@ -959,7 +959,7 @@ const ENGINES = {
   boat(p, host){
     const ids=p.chars.map(c=>c.id), C=Object.fromEntries(p.chars.map(c=>[c.id,c]));
     const fresh=()=>({L:new Set(ids),side:0,boat:[],n:0,time:0,dead:null});
-    let st=fresh(), hist=[], moving=false, record=null;
+    let st=fresh(), hist=[], moving=false, record=null, recordN=null;
     const scene=h("div",{class:"scene"}), bankL=h("div",{class:"toks"}), bankR=h("div",{class:"toks"});
     const boatEl=h("div",{class:"boat"}), river=h("div",{class:"river"},boatEl);
     scene.append(h("div",{class:"bank"},h("div",{class:"tag"},"출발 강가"),bankL),river,h("div",{class:"bank"},h("div",{class:"tag"},"도착 강가"),bankR));
@@ -980,7 +980,7 @@ const ENGINES = {
       boatEl.replaceChildren(...(st.boat.length?st.boat.map(x=>tok(x,"boat")):[h("span",{class:"empty"},"빈 배")]));
       if(p.maxW) boatEl.append(h("span",{class:"load"},`${wsum()} / ${p.maxW}kg`));
       scene.classList.toggle("oops",!!st.dead);
-      stat.replaceChildren(h("span",{},`배가 움직인 횟수 ${st.n}번`+(p.limit?` / ${p.limit}번`:"")), p.fastest?h("span",{},`걸린 시간 ${st.time}분`+(record!=null?` · 내 최고 기록 ${record}분`:"")):"");
+      stat.replaceChildren(h("span",{},`배가 움직인 횟수 ${st.n}번`+(p.limit?` / ${p.limit}번`:"")+(p.optimal&&recordN!=null?` · 내 최고 기록 ${recordN}번`:"")), p.fastest?h("span",{},`걸린 시간 ${st.time}분`+(record!=null?` · 내 최고 기록 ${record}분`:"")):"");
     };
     const tap=(id,where)=>{
       if(moving) return; if(st.dead){ say("규칙을 어겼어요. ‘처음부터’를 눌러 다시 해 보세요.",true); return; }
@@ -1004,7 +1004,7 @@ const ENGINES = {
       if(p.rule){ const R=new Set(ids.filter(x=>!st.L.has(x))); st.dead=p.rule(st.L)||p.rule(R); }
       moving=false; draw();
       if(st.dead) say("앗! "+st.dead,true);
-      else if(st.L.size===0){ if(p.fastest&&(record==null||st.time<record)){ record=st.time; draw(); } say("모두 건너편에 도착했어요. ‘확인하기’를 눌러 보세요."); }
+      else if(st.L.size===0){ if(p.fastest&&(record==null||st.time<record)){ record=st.time; draw(); } if(p.optimal&&(recordN==null||st.n<recordN)){ recordN=st.n; draw(); } say("모두 건너편에 도착했어요. ‘확인하기’를 눌러 보세요."); }
     };
     draw();
     host.append(scene,stat,msg,h("div",{class:"row"},
@@ -1016,7 +1016,7 @@ const ENGINES = {
       if(st.L.size||st.boat.length) return {need:"모두 도착 강가로 옮긴 뒤 확인해 주세요."};
       if(p.limit&&st.n>p.limit) return {ok:false,msg:`배를 ${st.n}번 움직였어요. ${p.limit}번이어야 해요.`};
       if(p.fastest){ const best=boatMin(p); if(st.time>best) return {ok:false,msg:`${st.time}분 걸렸어요. 더 빨리 건너는 방법이 있어요. ‘처음부터’를 눌러 다시 도전해 보세요!`}; }
-      if(p.optimal){ const best=boatMin(p); if(st.n>best) return {ok:false,msg:`배를 ${st.n}번 움직였어요.`}; }
+      if(p.optimal){ const best=boatMin(p); if(st.n>best) return {ok:false,msg:`배를 ${st.n}번 움직였어요. 더 적게 움직이는 방법이 있어요. ‘처음부터’를 눌러 다시 도전해 보세요!`}; }
       return {ok:true,msg:p.fastest?`${st.time}분 만에 모두 건넜어요. 가장 빠른 방법을 찾았어요!`:`배를 ${st.n}번 움직여 모두 건넜어요.`};
     };
   },
@@ -1206,7 +1206,7 @@ function renderStation(p){
       fb.replaceChildren(h("div",{class:"feedback ok"},h("h3",{},"정답이에요!",h("span",{class:"stamp"},`${p.title} 도착`)),r.msg?h("p",{},r.msg):null,h("div",{html:p.explain}),h("div",{class:"tool",html:"이 문제의 생각 도구 · "+(p.tool||TOOLS[p.line])}),
         h("div",{class:"row"},next?h("button",{class:"btn main",type:"button",onclick:go(next)},`다음 역: ${next.title}`):h("button",{class:"btn main",type:"button",onclick:()=>{location.hash="";}},"종점! 노선도로 돌아가기"))));
     } else {
-      fb.replaceChildren(h("div",{class:"feedback no"},h("h3",{},"정답이 아니에요"),r.msg?h("p",{},r.msg):null,h("p",{},"다시 생각해 보세요.")));
+      fb.replaceChildren(h("div",{class:"feedback no"},h("h3",{},"정답이 아니에요"),h("p",{},r.msg||"다시 생각해 보세요.")));
     }
     fb.scrollIntoView({behavior:reduced?"auto":"smooth",block:"nearest"});
   };
@@ -1252,7 +1252,7 @@ function teacherBar(){
 
 /* ================= 정답·해설 모음 ================= */
 const KEYS = {
-  B1:"배를 7번 움직이기 (닭을 한 번 다시 데려오는 수가 핵심)", B2:"배 9번: 토끼 둘이 배를 되돌려 주며 곰을 한 마리씩 옮기기", B3:"5번 (곰+다미 100kg를 한 번에)", B4:"11번 만에 다툼 없이 건너기", B5:"17분 (토리+곰을 함께 보내기)",
+  B1:"배를 7번 움직이기 (닭을 한 번 다시 데려오는 수가 핵심)", B2:"9번: 토끼 둘이 배를 되돌려 주며 곰을 한 마리씩 옮기기", B3:"5번 (곰+다미 100kg를 한 번에)", B4:"11번 만에 다툼 없이 건너기", B5:"17분 (토리+곰을 함께 보내기)",
   P3:"윗줄 빨강·노랑, 아랫줄 초록·빨강", H1:"다미 (3 → 2 → 1 → 5 → 4)", A1:"명령 13개: ↑ →→ ↑↑ → ↑ →→ ↓↓↓↓", M2:"세 날개 바람개비 모양 (ㄱ자가 왼쪽으로 돌며 3번)", M3:"위에서 넷째 줄, 왼쪽에서 셋째 칸", M4:"15번 (3개 탑을 가운데로 7번 → 큰 도넛 1번 → 3개 탑을 오른쪽으로 7번)", M5:"귀신의 집 한 색, 나머지 여섯 부스는 고리를 따라 두 색 번갈아",  A4:"집 → 공원 → 도서관 → 시장 → 학교 (15분)", D1:"16, 2, 1 카드만 앞면 (이진수 10011)", D2:"하트 모양", D5:"라–마, 나–마, 가–나, 다–바, 나–다 (합 18m)",
 };
 const strip = html => { const d=document.createElement("div"); d.innerHTML=html; return d.textContent.trim().replace(/\s+/g," "); };
